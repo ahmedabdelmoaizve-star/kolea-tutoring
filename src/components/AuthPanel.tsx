@@ -40,7 +40,7 @@ export function AuthPanel() {
   }
 
   return (
-    <div id="auth" className="card p-6 sm:p-8">
+    <div id="auth" className="card p-6 sm:p-8 fade-in">
       <div className="flex gap-2 mb-6 bg-[#f2f7f5] p-1 rounded-xl">
         <button
           onClick={() => setMode("login")}

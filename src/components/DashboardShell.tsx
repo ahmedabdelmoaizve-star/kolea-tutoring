@@ -32,7 +32,7 @@ export function DashboardShell({
     : [{ href: "/dashboard/admin", label: t("dashboard") }];
 
   return (
-    <div className="page-bg min-h-screen">
+    <div className="page-bg min-h-screen fade-in">
       <header className="sticky top-0 z-30 border-b border-[#dbe7e2] bg-white/90 backdrop-blur">
         <div className="container-shell flex h-16 items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-3">
@@ -56,7 +56,7 @@ export function DashboardShell({
           </div>
         </div>
       </header>
-      <main className="container-shell py-8">
+      <main className="container-shell py-8 reveal">
         <div className="mb-6">
           <h1 className="section-title">{title}</h1>
           {subtitle && <p className="text-[#64766f] mt-1">{subtitle}</p>}

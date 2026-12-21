@@ -92,7 +92,7 @@ export default function TeacherProfilePage({ params }: { params: Promise<{ id: s
           <div className="card p-10 text-center mt-5 text-[#6a7d76]">{t("noResults")}</div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-5">
-            <aside className="card p-6 h-fit lg:col-span-1">
+            <aside className="card p-6 h-fit lg:col-span-1 reveal">
               <div className="h-28 w-28 rounded-3xl bg-[#e8f3ee] text-[#1f5f4a] flex items-center justify-center text-4xl font-bold overflow-hidden mx-auto">
                 {teacher.photoUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -125,7 +125,7 @@ export default function TeacherProfilePage({ params }: { params: Promise<{ id: s
               </div>
             </aside>
 
-            <section className="lg:col-span-2 space-y-4">
+            <section className="lg:col-span-2 space-y-4 reveal reveal-delay-1">
               <div className="card p-6">
                 <h2 className="font-bold text-lg text-[#1f3e34] mb-1">{t("bookTeacher")}</h2>
                 <p className="text-sm text-[#64766f] mb-4">{t("chooseModule")} / {t("choosePayment")}</p>

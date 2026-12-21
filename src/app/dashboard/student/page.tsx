@@ -77,7 +77,7 @@ export default function StudentDashboard() {
   return (
     <DashboardShell role="STUDENT" title={`${t("hello")}${name ? `, ${name}` : ""}`} subtitle={t("studentDashboardDesc")}>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <aside className="card p-5 lg:col-span-1 h-fit">
+        <aside className="card p-5 lg:col-span-1 h-fit reveal">
           <h2 className="font-bold text-[#1f3e34] mb-1">{t("chooseSubject")}</h2>
           <p className="text-xs text-[#6a7d76] mb-4">{t("chooseSubjectDesc")}</p>
           <div className="space-y-2">
@@ -101,7 +101,7 @@ export default function StudentDashboard() {
           )}
         </aside>
 
-        <section className="lg:col-span-3 space-y-4">
+        <section className="lg:col-span-3 space-y-4 reveal reveal-delay-1">
           <div className="card p-5">
             <div className="flex items-center justify-between gap-3 mb-3">
               <h2 className="font-bold text-[#1f3e34] text-lg">{t("myBookings")}</h2>

@@ -1,0 +1,15 @@
+﻿import fs from 'fs';
+let s = fs.readFileSync('src/app/page.tsx','utf8');
+s = s.replace('<main className="container-shell py-10 sm:py-14">', '<main className="container-shell py-10 sm:py-14">');
+s = s.replace('<section className="pt-2 lg:pt-8">', '<section className="pt-2 lg:pt-8 hero-glow reveal">');
+s = s.replace('<span className="inline-flex items-center gap-2 rounded-full bg-[#e8f3ee] text-[#1f5f4a] px-4 py-2 text-sm font-semibold mb-6">', '<span className="inline-flex items-center gap-2 rounded-full bg-[#e8f3ee] text-[#1f5f4a] px-4 py-2 text-sm font-semibold mb-6 reveal reveal-delay-1">');
+s = s.replace('<div className="flex items-center gap-5 mb-5">', '<div className="flex items-center gap-5 mb-5 reveal reveal-delay-1">');
+s = s.replace('<img src="/brand-photo.jpg" alt="Koléa Tutorat" className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-[#d7e5df] shadow-sm bg-white" />', '<img src="/brand-photo.jpg" alt="Koléa Tutorat" className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-[#d7e5df] shadow-sm bg-white float-soft" />');
+s = s.replace('className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight text-[#173b30] max-w-xl">', 'className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight text-[#173b30] max-w-xl reveal reveal-delay-2">');
+s = s.replace('className="mt-5 text-lg text-[#5b6f69] max-w-xl leading-relaxed">', 'className="mt-5 text-lg text-[#5b6f69] max-w-xl leading-relaxed reveal reveal-delay-3">');
+s = s.replace('<div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">', '<div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 reveal reveal-delay-4">');
+s = s.replace('<div className="mt-10 hidden lg:block">', '<div className="mt-10 hidden lg:block reveal reveal-delay-4">');
+s = s.replace('<section className="lg:pt-4">', '<section className="lg:pt-4 reveal reveal-delay-2">');
+s = s.replace('<div key={f.title} className="card p-4">', '<div key={f.title} className="card p-4 reveal">');
+fs.writeFileSync('src/app/page.tsx', s);
+console.log('ok');
