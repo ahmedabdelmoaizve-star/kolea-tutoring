@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/DashboardShell";
+import { BookIntro } from "@/components/passit/BookIntro";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS } from "@/lib/constants";
 
@@ -23,6 +25,8 @@ type Teacher = {
 
 export default function StudentDashboard() {
   const { t, lang } = useI18n();
+  const router = useRouter();
+  const [showPassItIntro, setShowPassItIntro] = useState(false);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -91,8 +95,29 @@ export default function StudentDashboard() {
     loadBookings();
   }
 
+  function openPassIt() {
+    try {
+      const seen = sessionStorage.getItem("passit_intro_seen") === "1";
+      if (seen) {
+        router.push("/pass-it");
+        return;
+      }
+      sessionStorage.setItem("passit_play_intro", "1");
+    } catch {}
+    setShowPassItIntro(true);
+  }
+
   return (
     <DashboardShell role="STUDENT" title={`${t("hello")}${name ? `, ${name}` : ""}`} subtitle={t("studentDashboardDesc")}>
+      {showPassItIntro && (
+        <BookIntro
+          onDone={() => {
+            try { sessionStorage.setItem("passit_intro_seen", "1"); } catch {}
+            setShowPassItIntro(false);
+            router.push("/pass-it");
+          }}
+        />
+      )}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <aside className="card p-5 lg:col-span-1 h-fit reveal">
           <h2 className="font-bold text-[#1f3e34] mb-1">{t("chooseSubject")}</h2>
@@ -126,7 +151,13 @@ export default function StudentDashboard() {
                 <h2 className="font-bold text-[#1f3e34] text-lg mt-2">Pass It — Student Marketplace</h2>
                 <p className="text-sm text-[#6a7d76] mt-1">Buy, sell, donate, and request study materials with other students.</p>
               </div>
-              <Link href="/pass-it" className="btn btn-primary !py-2.5 !px-4 text-sm">Open Pass It</Link>
+              <button
+                type="button"
+                className="btn btn-primary !py-2.5 !px-4 text-sm"
+                onClick={openPassIt}
+              >
+                Open Pass It
+              </button>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
               <Link href="/pass-it?tab=sell" className="passit-dash-stat">

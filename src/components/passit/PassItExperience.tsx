@@ -225,12 +225,24 @@ export function PassItExperience() {
     const sp = new URLSearchParams(window.location.search);
     const tab = sp.get("tab");
     const partner = sp.get("partner");
-    const skipIntro = Boolean(tab || partner);
-
+    const forceIntro = sp.get("intro") === "1";
+    let playIntro = forceIntro;
     try {
-      if (!skipIntro && !sessionStorage.getItem("passit_intro_seen")) setIntro(true);
-      else sessionStorage.setItem("passit_intro_seen", "1");
-    } catch {}
+      if (sessionStorage.getItem("passit_play_intro") === "1") {
+        playIntro = true;
+        sessionStorage.removeItem("passit_play_intro");
+      }
+      const seen = sessionStorage.getItem("passit_intro_seen") === "1";
+      // Play on explicit Open Pass It entrance, or on first-ever entrance.
+      // Skip when deep-linking directly to a specific tab/conversation.
+      if (playIntro || (!seen && !tab && !partner)) {
+        setIntro(true);
+      } else {
+        sessionStorage.setItem("passit_intro_seen", "1");
+      }
+    } catch {
+      if (playIntro) setIntro(true);
+    }
 
     if (tab === "buy") { setSection("materials"); setView("buy"); }
     else if (tab === "give") { setSection("materials"); setView("give"); }
