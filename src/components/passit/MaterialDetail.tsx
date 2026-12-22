@@ -18,6 +18,8 @@ export function MaterialDetail({ id }: { id: string }) {
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [buying, setBuying] = useState(false);
+  const [agreedPrice, setAgreedPrice] = useState("");
 
   useEffect(() => {
     Promise.all([
@@ -55,6 +57,28 @@ export function MaterialDetail({ id }: { id: string }) {
     });
     const d = await res.json().catch(() => ({}));
     if (res.ok) setSaved(!!d.saved);
+  }
+
+  async function buyNow() {
+    if (!material) return;
+    setBuying(true);
+    setMsg(null);
+    const body: any = { materialId: material.id };
+    if (material.priceType === "NEGOTIABLE") {
+      const p = Number(agreedPrice);
+      if (!Number.isFinite(p) || p <= 0) { setMsg(t("invalidPrice") || "Invalid price"); setBuying(false); return; }
+      body.agreedPriceDa = Math.round(p);
+    }
+    const res = await fetch("/api/passit/transactions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await res.json().catch(() => ({}));
+    setBuying(false);
+    if (!res.ok) {
+      if (d.error === "ALREADY_EXISTS") { setMsg(t("pendingStatus")); return; }
+      if (d.error === "FREE_MATERIAL") { setMsg(t("freeNoCommission")); return; }
+      setMsg(d.error || "ERROR"); return;
+    }
+    setMsg(t("confirmPurchase"));
+    router.push("/dashboard/student");
   }
 
   return (
@@ -114,7 +138,7 @@ export function MaterialDetail({ id }: { id: string }) {
 
               <aside className="passit-detail-side">
                 <div className="card p-5">
-                  <div className="text-xs font-bold text-[#6a7d76] uppercase tracking-wide mb-3">Seller / Donor</div>
+                  <div className="text-xs font-bold text-[#6a7d76] uppercase tracking-wide mb-3">{material.isFree ? "Give It" : t("seller")}</div>
                   <div className="flex items-center gap-3">
                     <span className="passit-owner-avatar !w-12 !h-12 text-base">
                       {material.owner?.firstName?.[0]}{material.owner?.lastName?.[0]}
@@ -126,7 +150,7 @@ export function MaterialDetail({ id }: { id: string }) {
                     </div>
                   </div>
                   <div className="divider" />
-                  <div className="text-sm text-[#516761] mb-1">Price</div>
+                  <div className="text-sm text-[#516761] mb-1">{t("price") || "Price"}</div>
                   <div className="text-lg font-extrabold text-[#1f5f4a] mb-4">{formatMaterialPrice(material)}</div>
 
                   {msg && <div className="alert alert-error mb-3 text-sm">{msg}</div>}
@@ -148,10 +172,10 @@ export function MaterialDetail({ id }: { id: string }) {
 
                   <p className="text-[11px] text-[#7a8a85] mt-4 leading-5">
                     {material.isFree
-                      ? "This material is donated for free by a student. Arrange the handover through private messaging."
+                      ? t("freeNoCommission")
                       : material.priceType === "NEGOTIABLE"
-                      ? "Price is negotiable. Contact the seller to discuss the final price and delivery."
-                      : "Price is fixed. Contact the seller to arrange payment and delivery."}
+                      ? t("manualPaymentNote")
+                      : t("manualPaymentNote")}
                   </p>
                 </div>
               </aside>

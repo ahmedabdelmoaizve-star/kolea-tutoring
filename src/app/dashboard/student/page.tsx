@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS } from "@/lib/constants";
+import { StudentTransactionsPanel } from "@/components/dashboard/StudentTransactionsPanel";
 
 type Subject = { id: string; slug: string; nameFr: string; nameAr: string };
 type Teacher = {

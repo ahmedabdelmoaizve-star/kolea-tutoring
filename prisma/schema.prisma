@@ -38,6 +38,8 @@ model StudentProfile {
   savedMaterials   SavedMaterial[]
   sentMessages     Message[]      @relation("SentMessages")
   receivedMessages Message[]      @relation("ReceivedMessages")
+  purchases        MarketplaceTransaction[] @relation("BuyerTransactions")
+  sales            MarketplaceTransaction[] @relation("SellerTransactions")
 }
 
 model TeacherProfile {
@@ -61,6 +63,7 @@ model TeacherProfile {
   advertisements Advertisement[]
   socialAccounts SocialAccount[]
   bookings       Booking[]
+  tutoringProfile TutoringProfile?
 }
 
 model Subject {
@@ -150,6 +153,7 @@ model Material {
   requests       MaterialRequest[]
   savedBy        SavedMaterial[]
   messages       Message[]
+  transactions   MarketplaceTransaction[]
 
   @@index([status, isFree])
 }
@@ -230,15 +234,103 @@ model Message {
 }
 
 model Booking {
-  id            String         @id @default(cuid())
-  studentId     String
-  teacherId     String
-  subjectId     String
-  student       StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  teacher       TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
-  subject       Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
-  paymentMethod String         // CCP | BARIDIMOB
-  status        String         @default("PENDING") // PENDING | CONFIRMED | CANCELLED
-  note          String?
-  createdAt     DateTime       @default(now())
+  id                 String         @id @default(cuid())
+  studentId          String
+  teacherId          String
+  subjectId          String
+  student            StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  teacher            TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subject            Subject        @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  paymentMethod      String         // CCP | BARIDIMOB | MANUAL
+  status             String         @default("PENDING") // PENDING | ACCEPTED | REJECTED | COMPLETED | CANCELLED
+  note               String?
+  lessonType         String?        // INDIVIDUAL | GROUP
+  lessonFormat       String?        // ONLINE | IN_PERSON
+  requestedDate      DateTime?
+  requestedTime      String?
+  durationMinutes    Int?           @default(60)
+  proposedDate       DateTime?
+  proposedTime       String?
+  priceDa            Int?
+  commissionRate     Float?
+  commissionDa       Int?
+  teacherEarningsDa  Int?
+  paymentStatus      String         @default("UNPAID") // UNPAID | AWAITING_CONFIRMATION | CONFIRMED | REFUNDED
+  paymentConfirmedAt DateTime?
+  completedAt        DateTime?
+  commissionRecorded Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @default(now()) @updatedAt
+
+  @@index([teacherId, requestedDate, status])
+  @@index([studentId, createdAt])
+}
+
+
+model TutoringProfile {
+  id                 String         @id @default(cuid())
+  teacherId          String         @unique
+  teacher            TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  isActive           Boolean        @default(false)
+  title              String?
+  description        String?
+  teachingMethod     String?
+  priceIndividual    Int?
+  priceGroup         Int?
+  formatOnline       Boolean        @default(true)
+  formatInPerson     Boolean        @default(false)
+  targetLevels       String?
+  availabilityNote   String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  slots              AvailabilitySlot[]
+}
+
+model AvailabilitySlot {
+  id          String          @id @default(cuid())
+  profileId   String
+  profile     TutoringProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  dayOfWeek   Int             // 0=Sun ... 6=Sat
+  startTime   String          // HH:mm
+  endTime     String          // HH:mm
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+
+  @@index([profileId, dayOfWeek])
+}
+
+model MarketplaceTransaction {
+  id                 String         @id @default(cuid())
+  materialId         String
+  material           Material       @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  buyerId            String
+  buyer              StudentProfile @relation("BuyerTransactions", fields: [buyerId], references: [id], onDelete: Cascade)
+  sellerId           String
+  seller             StudentProfile @relation("SellerTransactions", fields: [sellerId], references: [id], onDelete: Cascade)
+  agreedPriceDa      Int
+  commissionRate     Float
+  commissionDa       Int
+  sellerNetDa        Int
+  status             String         @default("PENDING") // PENDING | AWAITING_PAYMENT | PAYMENT_CONFIRMED | AWAITING_DELIVERY | COMPLETED | CANCELLED | DISPUTED
+  paymentMethod      String         @default("MANUAL")
+  paymentStatus      String         @default("UNPAID") // UNPAID | AWAITING_CONFIRMATION | CONFIRMED
+  buyerConfirmedAt   DateTime?
+  sellerConfirmedAt  DateTime?
+  completedAt        DateTime?
+  commissionRecorded Boolean        @default(false)
+  note               String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([buyerId, createdAt])
+  @@index([sellerId, createdAt])
+  @@index([status, createdAt])
+}
+
+model PlatformSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
 }

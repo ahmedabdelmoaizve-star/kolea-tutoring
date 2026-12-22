@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
+import { TeacherLessonsPanel } from "@/components/dashboard/TeacherLessonsPanel";
 
 type Profile = {
   id: string;
@@ -43,7 +44,7 @@ export default function TeacherDashboard() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [me, setMe] = useState<any>(null);
-  const [tab, setTab] = useState<"profile" | "ads" | "publish">("profile");
+  const [tab, setTab] = useState<"profile" | "ads" | "publish" | "bookings" | "lessons">("profile");
   const [profileForm, setProfileForm] = useState<any>({ socials: [] });
   const [adForm, setAdForm] = useState<any>({ isActive: true });
   const [editingAd, setEditingAd] = useState<string | null>(null);
@@ -188,7 +189,8 @@ export default function TeacherDashboard() {
         <button className={`btn ${tab === "profile" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("profile")}>{t("profile")}</button>
         <button className={`btn ${tab === "publish" ? "btn-primary" : "btn-outline"}`} onClick={() => { setEditingAd(null); setAdForm({ isActive: true }); setTab("publish"); }}>{t("publishAd")}</button>
         <button className={`btn ${tab === "ads" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("ads")}>{t("myAds")} ({ads.length})</button>
-        <button className={`btn ${tab === "bookings" as any ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("bookings" as any)}>{t("bookings")} ({bookings.length})</button>
+        <button className={`btn ${tab === "bookings" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("bookings")}>{t("myBookings")} ({bookings.length})</button>
+        <button className={`btn ${tab === "lessons" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("lessons")}>{t("myLessons")}</button>
       </div>
 
       {tab === "profile" && (
@@ -298,7 +300,8 @@ export default function TeacherDashboard() {
         </form>
       )}
 
-      {tab === ("bookings" as any) && (
+      {tab === "lessons" && <TeacherLessonsPanel />}
+      {tab === "bookings" && (
         <div className="card overflow-x-auto">
           <table className="table">
             <thead><tr><th>{t("student")}</th><th>{t("subject")}</th><th>{t("paymentMethod")}</th><th>{t("status")}</th><th>{t("actions")}</th></tr></thead>

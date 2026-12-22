@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
 import { useI18n } from "@/lib/i18n";
+import { AdminRevenuePanel } from "@/components/dashboard/AdminRevenuePanel";
 
 type PendingTeacher = {
   id: string;
@@ -24,7 +25,7 @@ export default function AdminDashboard() {
   const { t, lang } = useI18n();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<any>(null);
-  const [tab, setTab] = useState<"overview" | "requests" | "users" | "ads">("overview");
+  const [tab, setTab] = useState<"overview" | "requests" | "users" | "ads" | "revenue">("overview");
   const [preview, setPreview] = useState<string | null>(null);
 
   async function load() {
@@ -73,8 +74,10 @@ export default function AdminDashboard() {
         <button className={`btn ${tab === "requests" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("requests")}>{t("pendingRequests")} ({data.stats.pendingTeachers})</button>
         <button className={`btn ${tab === "users" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("users")}>{t("users")}</button>
         <button className={`btn ${tab === "ads" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("ads")}>{t("ads")}</button>
+        <button className={`btn ${tab === "revenue" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("revenue")}>{t("revenueManagement")}</button>
       </div>
 
+      {tab === "revenue" && <AdminRevenuePanel />}
       {tab === "overview" && (
         <>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
