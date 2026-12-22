@@ -34,7 +34,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-[#dbe7e2] bg-white/90 backdrop-blur">
       <div className="container-shell flex h-16 items-center justify-between gap-4">
         <Link href={homeHref} className="flex items-center gap-3">
-          <img src="/brand-photo.jpg" alt="EduPlus" className="h-11 w-11 rounded-xl object-cover border border-[#d7e5df] bg-white" />
+          <span className="logo-animated-wrap rounded-xl"><img src="/brand-photo.jpg" alt="EduPlus" className="logo-animated h-11 w-11 rounded-xl object-cover border border-[#d7e5df] bg-white" /></span>
           <div className="leading-tight">
             <div className="font-extrabold text-[#184a3a]">{t("brand")}</div>
             <div className="text-[11px] text-[#6a7f78] hidden sm:block">Pôle Universitaire de Koléa</div>

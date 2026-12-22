@@ -56,7 +56,7 @@ export default function Home() {
 
               <div className="auth-emblem reveal reveal-delay-1">
                 <div className="auth-emblem-ring" />
-                <img src="/brand-photo.jpg" alt="EduPlus" className="auth-emblem-photo float-soft" />
+                <span className="logo-animated-wrap rounded-[28px]"><img src="/brand-photo.jpg" alt="EduPlus" className="auth-emblem-photo logo-animated" /></span>
                 <div className="auth-emblem-meta">
                   <span className="auth-emblem-name">{t("brand")}</span>
                   <span className="auth-emblem-line" />

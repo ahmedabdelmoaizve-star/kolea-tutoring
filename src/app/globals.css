@@ -1526,3 +1526,44 @@ a.passit-file-chip:hover { background: #dff1e7; }
   .auth-deck-stage, .passit-book-cover, .passit-book-page { transform: none !important; }
 }
 
+
+/* Brand logo animation */
+.logo-animated {
+  position: relative;
+  transition: transform .35s ease, box-shadow .35s ease, filter .35s ease;
+  animation: logoBreath 4.8s ease-in-out infinite;
+  will-change: transform, box-shadow;
+}
+.logo-animated:hover {
+  transform: translateY(-2px) scale(1.04) rotate(-2deg);
+  box-shadow: 0 10px 28px rgba(31, 95, 74, 0.22), 0 0 0 4px rgba(78, 234, 149, 0.10);
+  filter: saturate(1.04);
+}
+@keyframes logoBreath {
+  0%, 100% { box-shadow: 0 4px 14px rgba(31,95,74,.10), 0 0 0 0 rgba(78,234,149,0); transform: translateY(0) scale(1); }
+  50% { box-shadow: 0 8px 24px rgba(31,95,74,.16), 0 0 0 5px rgba(78,234,149,.08); transform: translateY(-1px) scale(1.015); }
+}
+.logo-animated-wrap {
+  position: relative;
+  display: inline-flex;
+  border-radius: 0.9rem;
+}
+.logo-animated-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: linear-gradient(120deg, transparent 20%, rgba(255,255,255,.65) 45%, rgba(183,255,217,.55) 50%, transparent 75%);
+  transform: translateX(-140%) skewX(-18deg);
+  animation: logoShine 5.5s ease-in-out infinite;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+@keyframes logoShine {
+  0%, 65% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  72% { opacity: .9; }
+  100% { transform: translateX(160%) skewX(-18deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .logo-animated, .logo-animated-wrap::after { animation: none !important; transition: none !important; }
+}
