@@ -17,8 +17,8 @@ const teachers = [
     photoUrl: '/islem-benlahcene.png',
     bio: 'Enseignant motivé, spécialisé en mathématiques appliquées. Cours clairs et structurés.',
     experience: '2 ans de tutorat universitaire (Prépa et Tronc Commun).',
-    ccp: '00456789 23',
-    baridimob: '007999990045678923',
+    ccp: '...',
+    baridimob: '...',
     subjectSlugs: ['analyse', 'algebre'],
   },
   {
@@ -32,8 +32,8 @@ const teachers = [
     photoUrl: '/ismail-mehezam.png',
     bio: 'Aide en comptabilité et analyse financière avec méthodes simples et exercices corrigés.',
     experience: '3 ans d’accompagnement des étudiants en Prépa et Tronc Commun.',
-    ccp: '00123456 45',
-    baridimob: '007999990012345645',
+    ccp: '...',
+    baridimob: '...',
     subjectSlugs: ['comptabilite', 'analyse-financiere'],
   },
   {
@@ -47,8 +47,8 @@ const teachers = [
     photoUrl: '/racha-brahimi.png',
     bio: 'Passionnée par l’économie et la pédagogie. Explications simplifiées et suivi régulier.',
     experience: '1 an de soutien en économie et statistiques.',
-    ccp: '00987654 11',
-    baridimob: '007999990098765411',
+    ccp: '...',
+    baridimob: '...',
     subjectSlugs: ['economie', 'statistiques'],
   },
   {
@@ -62,8 +62,8 @@ const teachers = [
     photoUrl: '/mala-boukhatem.png',
     bio: 'Tutrice en probabilités et statistiques, approche pratique orientée examens.',
     experience: '2 ans de tutorat et préparation aux examens.',
-    ccp: '00334455 67',
-    baridimob: '007999990033445567',
+    ccp: '...',
+    baridimob: '...',
     subjectSlugs: ['probabilite', 'statistiques', 'analyse'],
   },
 ];
