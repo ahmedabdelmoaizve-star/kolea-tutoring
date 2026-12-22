@@ -7,7 +7,7 @@ export type Lang = "fr" | "ar";
 type Dict = Record<string, string>;
 
 const fr: Dict = {
-  brand: "Koléa Tutorat",
+  brand: "EduPlus",
   tagline: "La plateforme d'entraide académique du Pôle Universitaire de Koléa",
   heroDesc: "Connectez les étudiants qui ont besoin de soutien avec des étudiants qualifiés pour enseigner les matières universitaires.",
   login: "Connexion",
@@ -168,7 +168,7 @@ const fr: Dict = {
   step2d: "Trouvez le tuteur adapté à votre besoin.",
   step3: "Contactez et apprenez",
   step3d: "Échangez directement avec votre tuteur.",
-  footer: "© 2026 Koléa Tutorat — Pôle Universitaire de Koléa. Tous droits réservés.",
+  footer: "© 2026 EduPlus — Pôle Universitaire de Koléa. Tous droits réservés.",
   language: "Langue",
   profilePhoto: "Photo de profil",
   optional: "optionnel",
@@ -194,7 +194,7 @@ const fr: Dict = {
 };
 
 const ar: Dict = {
-  brand: "دروس القليعة",
+  brand: "EduPlus",
   tagline: "منصة المساندة الأكاديمية للقطب الجامعي بالقليعة",
   heroDesc: "نربط الطلبة الذين يحتاجون إلى الدعم الأكاديمي بطلبة مؤهلين لتدريس المواد الجامعية.",
   login: "تسجيل الدخول",
@@ -334,7 +334,7 @@ const ar: Dict = {
   step2d: "اعثر على الأستاذ المناسب لاحتياجك.",
   step3: "تواصل وتعلّم",
   step3d: "تواصل مباشرة مع أستاذك.",
-  footer: "© 2026 دروس القليعة — القطب الجامعي بالقليعة. جميع الحقوق محفوظة.",
+  footer: "© 2026 EduPlus — القطب الجامعي بالقليعة. جميع الحقوق محفوظة.",
   language: "اللغة",
   profilePhoto: "الصورة الشخصية",
   optional: "اختياري",

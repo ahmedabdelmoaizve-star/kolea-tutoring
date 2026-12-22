@@ -3,7 +3,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "Koléa Tutorat | دروس القليعة",
+  title: "EduPlus | منصة المساندة الأكاديمية",
   description:
     "Plateforme d'entraide académique pour les étudiants du Pôle Universitaire de Koléa.",
 };

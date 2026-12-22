@@ -49,7 +49,7 @@ export default function Home() {
               {t("heroBadge")}
             </span>
             <div className="flex items-center gap-5 mb-5 reveal reveal-delay-1">
-              <img src="/brand-photo.jpg" alt="Koléa Tutorat" className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-[#d7e5df] shadow-sm bg-white float-soft" />
+              <img src="/brand-photo.jpg" alt="EduPlus" className="h-20 w-20 sm:h-24 sm:w-24 rounded-2xl object-cover border border-[#d7e5df] shadow-sm bg-white float-soft" />
               <div className="text-sm text-[#5b6f69] max-w-xs">{t("brand")}</div>
             </div>
             <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight text-[#173b30] max-w-xl reveal reveal-delay-2">

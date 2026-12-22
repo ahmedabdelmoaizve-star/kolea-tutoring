@@ -1,6 +1,6 @@
-# Koléa Tutorat — Pôle Universitaire de Koléa
+# EduPlus — Pôle Universitaire de Koléa
 
-Plateforme web complète (FR/AR) pour connecter les étudiants et les tuteurs du Pôle Universitaire de Koléa.
+Plateforme web complète (FR/AR) pour connecter les étudiants et les tuteurs du Pôle Universitaire de Koléa (EduPlus).
 
 ## Fonctionnalités
 - Authentification (étudiant / enseignant / admin), rôles et routes protégées
