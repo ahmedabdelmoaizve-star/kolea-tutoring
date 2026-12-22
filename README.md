@@ -12,7 +12,7 @@ Plateforme web complète (FR/AR) pour connecter les étudiants et les tuteurs du
 
 ## Comptes démo
 - Admin: `admin@kolea.dz` / `Admin@12345`
-- Profs démo: `mohamed.benali@kolea.dz` / `Prof@1234` (et amina.hadj / yasmine.kaci / sara.mansouri @kolea.dz)
+- Profs démo: `mohamed.benali@kolea.dz (Islem Benlahcene)` / `Prof@1234` (et amina.hadj / yasmine.kaci / sara.mansouri @kolea.dz = Ismail Mehezam, Racha Brahimi, Mala Boukhatem)
 
 ## Lancer en local
 1. Installer:
