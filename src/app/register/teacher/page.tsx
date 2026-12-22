@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { PhotoPicker } from "@/components/PhotoPicker";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
@@ -14,7 +15,7 @@ export default function TeacherRegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoData, setPhotoData] = useState<string | null>(null);
   const [transcript, setTranscript] = useState<File | null>(null);
   const [transcriptPreview, setTranscriptPreview] = useState<string | null>(null);
   const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
@@ -71,7 +72,7 @@ export default function TeacherRegisterPage() {
       fd.append("role", "TEACHER");
       Object.entries(form).forEach(([k, v]) => fd.append(k, v));
       selectedSubjects.forEach((id) => fd.append("subjects", id));
-      if (photo) fd.append("photo", photo);
+      if (photoData) fd.append("photoData", photoData);
       fd.append("transcript", transcript);
       const res = await fetch("/api/auth/register", { method: "POST", body: fd });
       const data = await res.json();
@@ -90,7 +91,7 @@ export default function TeacherRegisterPage() {
       setSuccess(t("accountCreatedPending"));
       setForm({ firstName: "", lastName: "", dateOfBirth: "", institution: "", academicYear: "", email: "", password: "" });
       setSelectedSubjects([]);
-      setPhoto(null);
+      setPhotoData(null);
       setTranscript(null);
       setTranscriptPreview(null);
     } catch {
@@ -137,16 +138,12 @@ export default function TeacherRegisterPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label">{t("dob")}</label>
-                  <input className="input" type="date" value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} required />
-                </div>
-                <div>
-                  <label className="label">{t("photo")} <span className="text-[#7a8a85] font-normal">({t("optional")})</span></label>
-                  <input className="input" type="file" accept="image/*" onChange={(e) => setPhoto(e.target.files?.[0] || null)} />
-                </div>
+              <div>
+                <label className="label">{t("dob")}</label>
+                <input className="input" type="date" value={form.dateOfBirth} onChange={(e) => set("dateOfBirth", e.target.value)} required />
               </div>
+
+              <PhotoPicker value={photoData} onChange={setPhotoData} />
 
               <div>
                 <label className="label">{t("institution")}</label>

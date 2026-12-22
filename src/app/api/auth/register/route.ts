@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, createSession } from "@/lib/auth";
 import { saveUpload } from "@/lib/upload";
+import { resolvePhotoUrl } from "@/lib/photo";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
 export async function POST(req: NextRequest) {
@@ -27,11 +28,7 @@ export async function POST(req: NextRequest) {
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) return NextResponse.json({ error: "EMAIL_EXISTS" }, { status: 409 });
 
-    let photoUrl: string | null = null;
-    if (photo && photo.size > 0) {
-      const saved = await saveUpload(photo, "photos");
-      photoUrl = saved.url;
-    }
+    const photoUrl = await resolvePhotoUrl(photo, String(form.get("photoData") || ""));
 
     if (role === "TEACHER") {
       const subjectIds = form.getAll("subjects").map(String).filter(Boolean);
