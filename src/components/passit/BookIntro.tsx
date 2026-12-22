@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-type Props = { onDone: () => void; autoPlaySound?: boolean };
+type Props = { onDone: () => void };
 
 /**
- * Synthesized book sounds (no external assets).
- * Scheduled to match the cover lift + individual page turns.
+ * Synthesized book-opening sound (no external assets).
+ * A single cover-lift + soft settle, synchronized with the cover animation.
  */
 function createBookSound() {
   const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -16,66 +16,66 @@ function createBookSound() {
   master.gain.value = 0.9;
   master.connect(ctx.destination);
 
-  const now = () => ctx.currentTime;
+  const play = () => {
+    const t0 = ctx.currentTime + 0.05;
 
-  const noiseBurst = (at: number, dur: number, freq: number, q: number, gain: number, freqEnd?: number) => {
-    const buffer = ctx.createBuffer(1, Math.max(1, Math.floor(ctx.sampleRate * dur)), ctx.sampleRate);
+    // Cover lift: low soft thump + paper friction.
+    const noiseDur = 0.42;
+    const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * noiseDur), ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
       const t = i / data.length;
-      // Paper-like envelope: quick attack, textured body, soft tail.
-      const env = Math.pow(Math.sin(t * Math.PI), 0.7);
+      const env = Math.pow(Math.sin(t * Math.PI), 0.75);
       data[i] = (Math.random() * 2 - 1) * env;
     }
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(freq, at);
-    filter.frequency.exponentialRampToValueAtTime(Math.max(120, freqEnd ?? freq * 0.55), at + dur);
-    filter.Q.value = q;
+    filter.frequency.setValueAtTime(520, t0);
+    filter.frequency.exponentialRampToValueAtTime(180, t0 + noiseDur);
+    filter.Q.value = 0.7;
     const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(gain, at + Math.min(0.04, dur * 0.25));
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + noiseDur);
     src.connect(filter).connect(g).connect(master);
-    src.start(at);
-    src.stop(at + dur + 0.02);
-  };
+    src.start(t0);
+    src.stop(t0 + noiseDur + 0.02);
 
-  const tone = (at: number, freq: number, dur: number, gain: number, type: OscillatorType = "sine") => {
+    // Soft body thump.
     const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, at);
-    g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(gain, at + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    osc.connect(g).connect(master);
-    osc.start(at);
-    osc.stop(at + dur + 0.02);
-  };
+    const og = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(120, t0);
+    osc.frequency.exponentialRampToValueAtTime(70, t0 + 0.22);
+    og.gain.setValueAtTime(0.0001, t0);
+    og.gain.exponentialRampToValueAtTime(0.035, t0 + 0.03);
+    og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
+    osc.connect(og).connect(master);
+    osc.start(t0);
+    osc.stop(t0 + 0.3);
 
-  const play = () => {
-    const t0 = now() + 0.05;
-    // Cover lift: low soft thump + paper friction.
-    noiseBurst(t0, 0.32, 420, 0.7, 0.14, 180);
-    tone(t0, 110, 0.25, 0.03, "triangle");
-
-    // Page turns (5 pages) - each has a whoosh + paper texture.
-    const pageTimes = [0.72, 1.12, 1.52, 1.92, 2.32];
-    pageTimes.forEach((offset, i) => {
-      const t = t0 + offset;
-      noiseBurst(t, 0.24, 2200 - i * 120, 1.1, 0.11, 700);
-      noiseBurst(t + 0.03, 0.18, 3200, 0.8, 0.045, 1200);
-    });
-
-    // Final settle / book fully open.
-    const end = t0 + 2.95;
-    noiseBurst(end, 0.28, 520, 0.6, 0.08, 180);
-    tone(end, 196, 1.4, 0.018, "sine");
-    tone(end, 293.66, 1.2, 0.012, "sine");
-    tone(end + 0.02, 392, 1.0, 0.009, "sine");
+    // Final settle when fully open.
+    const end = t0 + 1.35;
+    const endBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.22), ctx.sampleRate);
+    const endData = endBuf.getChannelData(0);
+    for (let i = 0; i < endData.length; i++) {
+      const t = i / endData.length;
+      endData[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * 0.35;
+    }
+    const endSrc = ctx.createBufferSource();
+    endSrc.buffer = endBuf;
+    const endFilter = ctx.createBiquadFilter();
+    endFilter.type = "lowpass";
+    endFilter.frequency.value = 700;
+    const endGain = ctx.createGain();
+    endGain.gain.setValueAtTime(0.0001, end);
+    endGain.gain.exponentialRampToValueAtTime(0.07, end + 0.02);
+    endGain.gain.exponentialRampToValueAtTime(0.0001, end + 0.22);
+    endSrc.connect(endFilter).connect(endGain).connect(master);
+    endSrc.start(end);
+    endSrc.stop(end + 0.24);
   };
 
   return {
@@ -92,7 +92,7 @@ function createBookSound() {
   };
 }
 
-export function BookIntro({ onDone, autoPlaySound = true }: Props) {
+export function BookIntro({ onDone }: Props) {
   const [muted, setMuted] = useState(false);
   const [closing, setClosing] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
@@ -103,12 +103,9 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      try { sessionStorage.setItem("passit_intro_seen", "1"); } catch {}
       onDone();
       return;
     }
-
-    try { sessionStorage.setItem("passit_intro_seen", "1"); } catch {}
 
     const sound = createBookSound();
     soundRef.current = sound;
@@ -119,18 +116,13 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
       await sound.play();
     };
 
-    if (autoPlaySound) {
-      // Try to play; if blocked by autoplay policy, show a tap hint.
-      startSound().catch(() => setNeedsTap(true));
-      // Detect blocked state.
-      window.setTimeout(() => {
-        if (sound?.ctx.state === "suspended") setNeedsTap(true);
-      }, 120);
-    } else {
-      setNeedsTap(true);
-    }
+    startSound().catch(() => setNeedsTap(true));
+    window.setTimeout(() => {
+      if (sound?.ctx.state === "suspended") setNeedsTap(true);
+    }, 120);
 
-    const timer = window.setTimeout(finish, 4200);
+    // Cover opens, brief hold, then enter Pass It.
+    const timer = window.setTimeout(finish, 2600);
     return () => {
       window.clearTimeout(timer);
       sound?.close();
@@ -155,7 +147,7 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
     if (doneRef.current) return;
     doneRef.current = true;
     setClosing(true);
-    window.setTimeout(onDone, 520);
+    window.setTimeout(onDone, 450);
   }
 
   async function handleSkip() {
@@ -188,8 +180,6 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
   return (
     <div className={`passit-intro ${closing ? "is-closing" : ""}`} role="dialog" aria-label="Pass It intro" onPointerDown={onStageInteract}>
       <div className="passit-intro-light" />
-      <div className="passit-intro-dust passit-intro-dust-a" />
-      <div className="passit-intro-dust passit-intro-dust-b" />
 
       <div className="passit-intro-camera">
         <div className="passit-book" aria-hidden="true">
@@ -198,13 +188,11 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
             <div className="passit-book-base-page" />
           </div>
 
-          {/* Right-side page stack (revealed as cover/pages turn) */}
+          {/* Open spread revealed under the cover */}
           <div className="passit-book-spread passit-book-spread-right">
             <div className="passit-spread-lines" />
             <div className="passit-spread-glow" />
           </div>
-
-          {/* Left-side interior (visible when book opens) */}
           <div className="passit-book-inside">
             <div className="passit-book-inside-l">
               <span className="passit-inside-glyph">✦</span>
@@ -216,29 +204,7 @@ export function BookIntro({ onDone, autoPlaySound = true }: Props) {
             </div>
           </div>
 
-          {/* Turning pages, top-most turns first */}
-          <div className="passit-book-page passit-book-page-5">
-            <div className="passit-page-face passit-page-front"><div className="passit-page-lines" /></div>
-            <div className="passit-page-face passit-page-back"><div className="passit-page-lines" /></div>
-          </div>
-          <div className="passit-book-page passit-book-page-4">
-            <div className="passit-page-face passit-page-front"><div className="passit-page-lines" /></div>
-            <div className="passit-page-face passit-page-back"><div className="passit-page-lines" /></div>
-          </div>
-          <div className="passit-book-page passit-book-page-3">
-            <div className="passit-page-face passit-page-front"><div className="passit-page-lines" /></div>
-            <div className="passit-page-face passit-page-back"><div className="passit-page-lines" /></div>
-          </div>
-          <div className="passit-book-page passit-book-page-2">
-            <div className="passit-page-face passit-page-front"><div className="passit-page-lines" /></div>
-            <div className="passit-page-face passit-page-back"><div className="passit-page-lines" /></div>
-          </div>
-          <div className="passit-book-page passit-book-page-1">
-            <div className="passit-page-face passit-page-front"><div className="passit-page-lines" /></div>
-            <div className="passit-page-face passit-page-back"><div className="passit-page-lines" /></div>
-          </div>
-
-          {/* Front cover */}
+          {/* Front cover opens like a real book */}
           <div className="passit-book-cover">
             <div className="passit-cover-face passit-cover-front">
               <div className="passit-cover-frame">

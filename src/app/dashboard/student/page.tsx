@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DashboardShell } from "@/components/DashboardShell";
-import { BookIntro } from "@/components/passit/BookIntro";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS } from "@/lib/constants";
 
@@ -26,7 +25,6 @@ type Teacher = {
 export default function StudentDashboard() {
   const { t, lang } = useI18n();
   const router = useRouter();
-  const [showPassItIntro, setShowPassItIntro] = useState(false);
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [teachers, setTeachers] = useState<Teacher[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
@@ -96,28 +94,12 @@ export default function StudentDashboard() {
   }
 
   function openPassIt() {
-    try {
-      const seen = sessionStorage.getItem("passit_intro_seen") === "1";
-      if (seen) {
-        router.push("/pass-it");
-        return;
-      }
-      sessionStorage.setItem("passit_play_intro", "1");
-    } catch {}
-    setShowPassItIntro(true);
+    // The /pass-it route always plays the mandatory entrance animation.
+    router.push("/pass-it");
   }
 
   return (
     <DashboardShell role="STUDENT" title={`${t("hello")}${name ? `, ${name}` : ""}`} subtitle={t("studentDashboardDesc")}>
-      {showPassItIntro && (
-        <BookIntro
-          onDone={() => {
-            try { sessionStorage.setItem("passit_intro_seen", "1"); } catch {}
-            setShowPassItIntro(false);
-            router.push("/pass-it");
-          }}
-        />
-      )}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <aside className="card p-5 lg:col-span-1 h-fit reveal">
           <h2 className="font-bold text-[#1f3e34] mb-1">{t("chooseSubject")}</h2>

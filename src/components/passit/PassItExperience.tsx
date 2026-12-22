@@ -113,7 +113,8 @@ const EMPTY_WANT = {
 export function PassItExperience() {
   const { t, lang } = useI18n();
   const router = useRouter();
-  const [intro, setIntro] = useState(false);
+  // Mandatory entrance animation: start hidden behind the book intro.
+  const [intro, setIntro] = useState(true);
   const [ready, setReady] = useState(false);
   const [section, setSection] = useState<Section>("home");
   const [view, setView] = useState<ViewFilter>("all");
@@ -225,24 +226,10 @@ export function PassItExperience() {
     const sp = new URLSearchParams(window.location.search);
     const tab = sp.get("tab");
     const partner = sp.get("partner");
-    const forceIntro = sp.get("intro") === "1";
-    let playIntro = forceIntro;
-    try {
-      if (sessionStorage.getItem("passit_play_intro") === "1") {
-        playIntro = true;
-        sessionStorage.removeItem("passit_play_intro");
-      }
-      const seen = sessionStorage.getItem("passit_intro_seen") === "1";
-      // Play on explicit Open Pass It entrance, or on first-ever entrance.
-      // Skip when deep-linking directly to a specific tab/conversation.
-      if (playIntro || (!seen && !tab && !partner)) {
-        setIntro(true);
-      } else {
-        sessionStorage.setItem("passit_intro_seen", "1");
-      }
-    } catch {
-      if (playIntro) setIntro(true);
-    }
+
+    // Mandatory entrance: always show the book-opening animation before Pass It.
+    // (Reduced-motion users are handled inside BookIntro.)
+    setIntro(true);
 
     if (tab === "buy") { setSection("materials"); setView("buy"); }
     else if (tab === "give") { setSection("materials"); setView("give"); }
@@ -253,6 +240,8 @@ export function PassItExperience() {
     else if (tab === "publish-sell") { setSection("publish"); setPublishMode("SELL"); }
     else if (tab === "publish-give") { setSection("publish"); setPublishMode("GIVE"); }
 
+    // Keep URL support for deep links, but never bypass the entrance animation.
+    void partner;
     setReady(true);
     fetch("/api/subjects").then((r) => r.json()).then((d) => setSubjects(d.subjects || [])).catch(() => {});
     fetch("/api/auth/me").then((r) => r.json()).then((d) => {
@@ -598,10 +587,7 @@ export function PassItExperience() {
             <button
               type="button"
               className="passit-replay"
-              onClick={() => {
-                try { sessionStorage.removeItem("passit_intro_seen"); } catch {}
-                setIntro(true);
-              }}
+              onClick={() => setIntro(true)}
             >
               ↺ Replay opening
             </button>

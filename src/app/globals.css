@@ -1534,8 +1534,6 @@ a.passit-file-chip:hover { background: #dff1e7; }
   .passit-filters, .passit-form-two, .passit-form-three { grid-template-columns: 1fr; }
   .passit-nav { flex-wrap: nowrap; overflow-x: auto; }
   .passit-nav-btn { white-space: nowrap; }
-  .passit-book { width: 220px; height: 300px; }
-  .passit-cover-title { font-size: 25px; }
   .passit-transfer-node { width: 96px; height: 126px; }
   .passit-transfer-path { left: 88px; right: 88px; }
 }
@@ -1548,3 +1546,4 @@ a.passit-file-chip:hover { background: #dff1e7; }
   }
   .auth-deck-stage, .passit-book-cover, .passit-book-page { transform: none !important; }
 }
+
