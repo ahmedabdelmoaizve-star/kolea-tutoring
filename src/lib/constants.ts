@@ -5,6 +5,7 @@ export const INSTITUTIONS = [
   "École Nationale Supérieure Vétérinaire (ENSV)",
   "École Supérieure de Gestion et d'Économie Numérique (ESGEN)",
   "Institut National Supérieur de Management de la Santé (INSM)",
+  "École Nationale Supérieure de Statistique et d'Économie Appliquée (ENSSEA, Koléa)",
 ] as const;
 
 export const SUBJECTS = [
