@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
-import { resolvePhotoUrl } from "@/lib/photo";
+import { saveUpload } from "@/lib/upload";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
 export async function GET() {
@@ -37,8 +37,10 @@ export async function PUT(req: NextRequest) {
     const data: any = { firstName, lastName, bio, experience, ccp: ccp || null, baridimob: baridimob || null };
     if (institution) data.institution = institution;
     if (academicYear) data.academicYear = academicYear;
-    const photoUrl = await resolvePhotoUrl(photo, String(form.get("photoData") || ""));
-    if (photoUrl) data.photoUrl = photoUrl;
+    if (photo && photo.size > 0) {
+      const saved = await saveUpload(photo, "photos");
+      data.photoUrl = saved.url;
+    }
 
     const profile = await prisma.teacherProfile.update({ where: { userId: session.userId }, data });
 

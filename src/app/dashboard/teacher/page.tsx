@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { DashboardShell } from "@/components/DashboardShell";
-import { PhotoPicker } from "@/components/PhotoPicker";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
@@ -73,7 +72,6 @@ export default function TeacherDashboard() {
         experience: pRes.profile.experience || "",
         ccp: pRes.profile.ccp || "",
         baridimob: pRes.profile.baridimob || "",
-        photoData: pRes.profile.photoUrl || null,
         socials: pRes.profile.socialAccounts?.length ? pRes.profile.socialAccounts : [{ platform: "whatsapp", url: "" }],
       });
     }
@@ -90,7 +88,7 @@ export default function TeacherDashboard() {
       const fd = new FormData();
       ["firstName", "lastName", "institution", "academicYear", "bio", "experience", "ccp", "baridimob"].forEach(k => fd.append(k, profileForm[k] || ""));
       fd.append("socials", JSON.stringify((profileForm.socials || []).filter((s: any) => s.url?.trim())));
-      if (profileForm.photoData) fd.append("photoData", profileForm.photoData);
+      if (profileForm.photo) fd.append("photo", profileForm.photo);
       const res = await fetch("/api/teacher/profile", { method: "PUT", body: fd });
       if (!res.ok) throw new Error();
       setMsg({ type: "success", text: t("successProfile") });
@@ -221,10 +219,10 @@ export default function TeacherDashboard() {
               <div><label className="label">{t("ccp")}</label><input className="input" dir="ltr" placeholder="CCP / Clé" value={profileForm.ccp || ""} onChange={e => setProfileForm({ ...profileForm, ccp: e.target.value })} /></div>
               <div><label className="label">{t("baridimob")}</label><input className="input" dir="ltr" placeholder="00799999..." value={profileForm.baridimob || ""} onChange={e => setProfileForm({ ...profileForm, baridimob: e.target.value })} /></div>
             </div>
-            <PhotoPicker
-              value={profileForm.photoData || null}
-              onChange={(dataUrl) => setProfileForm({ ...profileForm, photoData: dataUrl })}
-            />
+            <div>
+              <label className="label">{t("photo")}</label>
+              <input className="input" type="file" accept="image/*" onChange={e => setProfileForm({ ...profileForm, photo: e.target.files?.[0] })} />
+            </div>
             <div className="divider" />
             <h3 className="font-bold text-[#1f3e34]">{t("social")}</h3>
             <p className="text-xs text-[#6a7d76]">{t("socialHint")}</p>
