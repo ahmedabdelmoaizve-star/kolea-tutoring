@@ -244,23 +244,31 @@ export function PassItExperience() {
     void partner;
     setReady(true);
     fetch("/api/subjects").then((r) => r.json()).then((d) => setSubjects(d.subjects || [])).catch(() => {});
-    fetch("/api/auth/me").then((r) => r.json()).then((d) => {
-      const role = d.user?.role;
-      const sid = d.user?.studentProfile?.id || null;
-      if (role !== "STUDENT" || !sid) {
-        const next = encodeURIComponent(window.location.pathname + window.location.search);
-        router.replace(`/?next=${next}&auth=1`);
-        return;
-      }
-      setStudentId(sid);
-      loadSaved();
-      if (partner) {
-        setSection("messages");
-        loadThread(partner);
-      }
-    }).catch(() => {
-      router.replace("/?next=%2Fpass-it&auth=1");
-    });
+    fetch("/api/auth/me", { cache: "no-store", credentials: "include" })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d?.user) {
+          const next = encodeURIComponent(window.location.pathname + window.location.search);
+          router.replace(`/?next=${next}&auth=1`);
+          return;
+        }
+        const role = d.user?.role;
+        const sid = d.user?.studentProfile?.id || null;
+        if (role !== "STUDENT" || !sid) {
+          router.replace("/dashboard/student");
+          return;
+        }
+        setStudentId(sid);
+        loadSaved();
+        if (partner) {
+          setSection("messages");
+          loadThread(partner);
+        }
+      })
+      .catch(() => {
+        // Don't force a false "logout" on transient network errors.
+        // Middleware/API protection remains enforced.
+      });
     loadMaterials();
     loadMine();
     loadWants();
