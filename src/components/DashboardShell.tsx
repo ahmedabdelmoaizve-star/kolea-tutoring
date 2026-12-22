@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { useI18n } from "@/lib/i18n";
 import { roleHome } from "@/lib/role";
 
@@ -19,6 +20,20 @@ export function DashboardShell({
   const { t, lang, setLang } = useI18n();
   const router = useRouter();
   const pathname = usePathname();
+  const [firstName, setFirstName] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/auth/me", { cache: "no-store", credentials: "include" })
+      .then((r) => r.json())
+      .then((d) => {
+        if (!active) return;
+        const p = d?.user?.studentProfile || d?.user?.teacherProfile;
+        setFirstName(p?.firstName || "");
+      })
+      .catch(() => {});
+    return () => { active = false; };
+  }, []);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -26,11 +41,12 @@ export function DashboardShell({
     router.refresh();
   }
 
+  const dashLabel = firstName ? `${t("dashboard")} | ${firstName}` : t("dashboard");
   const nav = role === "STUDENT"
-    ? [{ href: "/dashboard/student", label: t("dashboard") }, { href: "/pass-it", label: "Pass It" }]
+    ? [{ href: "/dashboard/student", label: dashLabel }, { href: "/pass-it", label: "Pass It" }]
     : role === "TEACHER"
-    ? [{ href: "/dashboard/teacher", label: t("dashboard") }]
-    : [{ href: "/dashboard/admin", label: t("dashboard") }];
+    ? [{ href: "/dashboard/teacher", label: dashLabel }]
+    : [{ href: "/dashboard/admin", label: dashLabel }];
 
   return (
     <div className="page-bg min-h-screen fade-in">

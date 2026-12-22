@@ -5,7 +5,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { AuthPanel } from "@/components/AuthPanel";
 import { AuthAtmosphere } from "@/components/AuthAtmosphere";
 import { AuthHeroVisual } from "@/components/AuthHeroVisual";
-import { GlowCursor } from "@/components/GlowCursor";
 import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
@@ -44,7 +43,6 @@ export default function Home() {
   return (
     <div className="auth-page page-bg min-h-screen">
       <AuthAtmosphere />
-      <GlowCursor />
       <SiteHeader />
 
       <main className="container-shell auth-main">

@@ -21,6 +21,7 @@ export function GlowCursor() {
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (!finePointer.matches || reducedMotion.matches) return;
+    document.body.classList.add("has-glow-cursor");
 
     let targetX = -120;
     let targetY = -120;
@@ -56,7 +57,7 @@ export function GlowCursor() {
     }
 
     function onLeave() {
-      el!.classList.remove("is-visible", "is-hover");
+      el!.classList.remove("is-visible", "is-hover", "is-pressed");
       visible = false;
     }
 
@@ -64,10 +65,22 @@ export function GlowCursor() {
       // becomes visible on next move
     }
 
+    function onDown(e: PointerEvent) {
+      if (e.pointerType && e.pointerType !== "mouse") return;
+      el!.classList.add("is-pressed");
+    }
+
+    function onUp() {
+      el!.classList.remove("is-pressed");
+    }
+
     function onPreferenceChange() {
       if (!finePointer.matches || reducedMotion.matches) {
-        el!.classList.remove("is-visible", "is-hover");
+        el!.classList.remove("is-visible", "is-hover", "is-pressed");
+        document.body.classList.remove("has-glow-cursor");
         visible = false;
+      } else {
+        document.body.classList.add("has-glow-cursor");
       }
     }
 
@@ -83,7 +96,11 @@ export function GlowCursor() {
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("pointerdown", onPointerMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onUp, { passive: true });
     document.addEventListener("mouseleave", onLeave);
+    window.addEventListener("blur", onUp);
     window.addEventListener("blur", onLeave);
     document.addEventListener("mouseenter", onEnter);
     finePointer.addEventListener("change", onPreferenceChange);
@@ -94,13 +111,18 @@ export function GlowCursor() {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("pointerdown", onPointerMove);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       document.removeEventListener("mouseleave", onLeave);
+      window.removeEventListener("blur", onUp);
       window.removeEventListener("blur", onLeave);
       document.removeEventListener("mouseenter", onEnter);
       finePointer.removeEventListener("change", onPreferenceChange);
       reducedMotion.removeEventListener("change", onPreferenceChange);
-      el.classList.remove("is-visible", "is-hover");
+      el.classList.remove("is-visible", "is-hover", "is-pressed");
       el.style.transform = "";
+      document.body.classList.remove("has-glow-cursor");
     };
   }, [mounted]);
 

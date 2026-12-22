@@ -5,7 +5,7 @@ import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthAtmosphere } from "@/components/AuthAtmosphere";
 import { AuthField } from "@/components/AuthField";
-import { GlowCursor } from "@/components/GlowCursor";
+
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
@@ -106,7 +106,6 @@ export default function TeacherRegisterPage() {
   return (
     <div className="auth-page page-bg min-h-screen">
       <AuthAtmosphere />
-      <GlowCursor />
       <SiteHeader />
       <main className="container-shell auth-register-main">
         <div className="auth-card auth-card--form auth-panel-enter">
