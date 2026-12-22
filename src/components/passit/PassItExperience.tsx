@@ -76,6 +76,7 @@ const EMPTY_FORM = {
 export function PassItExperience() {
   const { t, lang } = useI18n();
   const [intro, setIntro] = useState(false);
+  const [ready, setReady] = useState(false);
   const [section, setSection] = useState<Section>("home");
   const [view, setView] = useState<ViewFilter>("all");
   const [subjects, setSubjects] = useState<Subject[]>([]);
@@ -148,6 +149,7 @@ export function PassItExperience() {
       if (!sessionStorage.getItem("passit_intro_seen")) setIntro(true);
       else sessionStorage.setItem("passit_intro_seen", "1");
     } catch {}
+    setReady(true);
     fetch("/api/subjects").then((r) => r.json()).then((d) => setSubjects(d.subjects || [])).catch(() => {});
     fetch("/api/auth/me").then((r) => r.json()).then((d) => setStudentId(d.user?.studentProfile?.id || null)).catch(() => {});
     loadMaterials();
@@ -328,7 +330,7 @@ export function PassItExperience() {
   if (intro) return <BookIntro onDone={() => setIntro(false)} />;
 
   return (
-    <div className="passit-page page-bg min-h-screen">
+    <div className={`passit-page page-bg min-h-screen ${ready ? "is-ready" : ""}`}>
       <SiteHeader />
       <main className="container-shell passit-main">
         {/* Brand header */}

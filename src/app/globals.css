@@ -750,6 +750,9 @@ input, select, textarea { font: inherit; }
    Pass It — cinematic book opening, knowledge story & marketplace
    ============================================================ */
 .passit-page { position: relative; overflow-x: hidden; }
+.passit-page:not(.is-ready) .passit-main { opacity: 0; }
+.passit-page.is-ready .passit-main { animation: passitPageIn .45s ease both; }
+@keyframes passitPageIn { from { opacity: 0; } to { opacity: 1; } }
 .passit-main { padding-block: 26px 72px; }
 
 /* ---------- Cinematic opening ---------- */
