@@ -64,8 +64,4 @@ export async function getCurrentUser() {
   return user;
 }
 
-export function roleHome(role: string) {
-  if (role === "ADMIN") return "/dashboard/admin";
-  if (role === "TEACHER") return "/dashboard/teacher";
-  return "/dashboard/student";
-}
+export { roleHome } from "./role";

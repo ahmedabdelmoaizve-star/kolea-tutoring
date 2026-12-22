@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
+import { roleHome } from "@/lib/role";
 
 export function DashboardShell({
   children,
@@ -35,7 +36,7 @@ export function DashboardShell({
     <div className="page-bg min-h-screen fade-in">
       <header className="sticky top-0 z-30 border-b border-[#dbe7e2] bg-white/90 backdrop-blur">
         <div className="container-shell flex h-16 items-center justify-between gap-4">
-          <Link href="/" className="flex items-center gap-3">
+          <Link href={roleHome(role)} className="flex items-center gap-3">
             <img src="/brand-photo.jpg" alt="EduPlus" className="h-10 w-10 rounded-xl object-cover border border-[#d7e5df] bg-white" />
             <div className="leading-tight">
               <div className="font-extrabold text-[#184a3a]">{t("brand")}</div>
