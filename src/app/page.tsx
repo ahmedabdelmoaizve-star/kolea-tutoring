@@ -2,6 +2,7 @@
 
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthPanel } from "@/components/AuthPanel";
+import { GlowCursor } from "@/components/GlowCursor";
 import { useI18n } from "@/lib/i18n";
 
 export default function Home() {
@@ -39,6 +40,7 @@ export default function Home() {
 
   return (
     <div className="page-bg min-h-screen">
+      <GlowCursor />
       <SiteHeader />
 
       <main className="container-shell py-10 sm:py-14">

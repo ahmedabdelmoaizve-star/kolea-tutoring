@@ -126,6 +126,34 @@ input, select, textarea { font: inherit; }
   pointer-events: none; filter: blur(2px);
 }
 
+/* Custom green glowing cursor — authentication pages only */
+.glow-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 35% 35%, rgba(150, 250, 195, 0.95), rgba(46, 160, 108, 0.6) 58%, rgba(31, 95, 74, 0.22) 100%);
+  border: 1px solid rgba(60, 210, 135, 0.8);
+  box-shadow: 0 0 14px 3px rgba(46, 200, 125, 0.45), 0 0 34px 8px rgba(46, 139, 99, 0.22);
+  transition: width .18s ease, height .18s ease, opacity .2s ease, box-shadow .2s ease;
+  will-change: transform;
+}
+.glow-cursor.is-visible { opacity: 1; }
+.glow-cursor.is-hover {
+  width: 34px;
+  height: 34px;
+  box-shadow: 0 0 22px 6px rgba(46, 200, 125, 0.62), 0 0 52px 14px rgba(46, 139, 99, 0.3);
+}
+@media (hover: none), (pointer: coarse) {
+  .glow-cursor { display: none !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .glow-cursor { display: none !important; }
   .reveal, .fade-in, .float-soft, .card, .btn, .input, .nav-link, .chip, .stat-card { animation: none !important; transition: none !important; transform: none !important; }
 }

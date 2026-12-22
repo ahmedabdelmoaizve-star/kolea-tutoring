@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
+import { GlowCursor } from "@/components/GlowCursor";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 
@@ -102,6 +103,7 @@ export default function TeacherRegisterPage() {
 
   return (
     <div className="page-bg min-h-screen">
+      <GlowCursor />
       <SiteHeader />
       <main className="container-shell py-10">
         <div className="max-w-3xl mx-auto">
