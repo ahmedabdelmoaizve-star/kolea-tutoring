@@ -137,7 +137,7 @@ export function PassItExperience() {
   const [loadingList, setLoadingList] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
-  // Public Student Requests ("Can't find what you're looking for?")
+  // Public {t("passitRequests")} ("Can't find what you're looking for?")
   const [wants, setWants] = useState<WantRequest[]>([]);
   const [wantQ, setWantQ] = useState("");
   const [showWantForm, setShowWantForm] = useState(false);
@@ -148,7 +148,7 @@ export function PassItExperience() {
   const [incoming, setIncoming] = useState<RequestItem[]>([]);
   const [outgoing, setOutgoing] = useState<RequestItem[]>([]);
 
-  // Messages & notifications
+  // messages & notifications
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [activePartner, setActivePartner] = useState<string | null>(null);
@@ -350,7 +350,7 @@ export function PassItExperience() {
         notify(map[data.error] || "Something went wrong. Please try again.");
         return;
       }
-      notify(isFree ? "Your donation is now live. Thank you for sharing!" : "Your offer has been published.");
+      notify(isFree ? t("passitMaterialSent") : t("passitMaterialSent"));
       setEditing(null);
       setForm(EMPTY_FORM);
       setFiles([]);
@@ -419,7 +419,7 @@ export function PassItExperience() {
     }
     setActiveMaterialContext(material.id);
     setActiveWantContext(null);
-    notify("Request sent. You can now message the owner directly.");
+    notify(t("passitOfferSent"));
     loadRequests();
     loadConversations();
     await loadThread(material.ownerId);
@@ -448,7 +448,7 @@ export function PassItExperience() {
         notify("Please complete all required fields.");
         return;
       }
-      notify(editingWant ? "Request updated." : "Your request is now live in Student Requests.");
+      notify(t("passitRequestSent"));
       setShowWantForm(false);
       setEditingWant(null);
       setWantForm({ ...EMPTY_WANT, subjectId: subjects[0]?.id || "" });
@@ -471,7 +471,7 @@ export function PassItExperience() {
   }
 
   async function removeWant(want: WantRequest) {
-    if (!window.confirm("Delete this request?")) return;
+    if (!window.confirm(t("passitConfirmDelete"))) return;
     const res = await fetch(`/api/passit/wants/${want.id}`, { method: "DELETE" });
     if (res.ok) {
       notify("Request deleted.");
@@ -560,8 +560,8 @@ export function PassItExperience() {
     { key: "materials", label: "Buy It", viewFilter: "buy" },
     { key: "materials", label: "Sell It", viewFilter: "sell" },
     { key: "materials", label: "Give It", viewFilter: "give" },
-    { key: "requests", label: "Student Requests" },
-    { key: "messages", label: "My Messages", badge: unreadCount },
+    { key: "requests", label: t("passitRequests") },
+    { key: "messages", label: t("passitMessages"), badge: unreadCount },
   ];
 
   if (intro) return <BookIntro onDone={() => setIntro(false)} />;
@@ -619,8 +619,8 @@ export function PassItExperience() {
           <>
             <section className="passit-intro-section">
               <div className="passit-intro-copy">
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> A community of sharing</span>
-                <h1 className="passit-headline">Knowledge Is Better When Shared.</h1>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {t("passitBadge")}</span>
+                <h1 className="passit-headline">{t("passitHero")}</h1>
                 <p className="passit-paragraph">
                   Every student has something valuable to share. A lesson, a summary, a notebook, or an explanation that could help someone else.
                 </p>
@@ -661,10 +661,10 @@ export function PassItExperience() {
                     <path d="M9 13h6" />
                   </svg>
                 </span>
-                <span className="passit-service-kicker">BUY IT</span>
-                <h2>Find What You Need.</h2>
+                <span className="passit-service-kicker">{t("passitBuy")}</span>
+                <h2>Find What {t("passitYou")} Need.</h2>
                 <p>Discover lessons, summaries, handwritten notes, and notebooks shared by fellow students. Find the material you need and connect directly with its owner.</p>
-                <span className="passit-service-cta">Explore Materials <span>→</span></span>
+                <span className="passit-service-cta">{t("passitExplore")} <span>→</span></span>
               </button>
 
               <button type="button" className="passit-service-card passit-service-sell" onClick={() => openPublish("SELL")}>
@@ -675,10 +675,10 @@ export function PassItExperience() {
                     <path d="M4 15l8 4 8-4" />
                   </svg>
                 </span>
-                <span className="passit-service-kicker">SELL IT</span>
-                <h2>Share Your Work. Earn From It.</h2>
-                <p>Turn your notes, summaries, and lessons into something valuable. Publish your materials, set your price, and help other students learn.</p>
-                <span className="passit-service-cta">Start Selling <span>→</span></span>
+                <span className="passit-service-kicker">{t("passitSell")}</span>
+                <h2>{t("passitSellDesc")}</h2>
+                <p>Turn your notes, summaries, and lessons into something valuable. {t("passitPublishBtn")} your materials, set your price, and help other students learn.</p>
+                <span className="passit-service-cta">{t("passitStartSelling")} <span>→</span></span>
               </button>
 
               <button type="button" className="passit-service-card passit-service-give" onClick={() => openPublish("GIVE")}>
@@ -688,10 +688,10 @@ export function PassItExperience() {
                     <path d="M12 21s-7-4.4-9-8.4C1.3 9.6 3 6 6.4 6c2 0 3.4 1.1 4.6 2.7C12.2 7.1 13.6 6 15.6 6 19 6 20.7 9.6 21 12.6c-2 4-9 8.4-9 8.4Z" />
                   </svg>
                 </span>
-                <span className="passit-service-kicker">GIVE IT</span>
+                <span className="passit-service-kicker">{t("passitGive")}</span>
                 <h2>Give Knowledge. Make a Difference.</h2>
                 <p>Not everything valuable needs a price. Share your lessons, summaries, and notebooks with students who need them. Your knowledge could make someone&apos;s academic journey easier.</p>
-                <span className="passit-service-cta">Share for Free <span>→</span></span>
+                <span className="passit-service-cta">{t("passitShareFree")} <span>→</span></span>
               </button>
             </section>
           </>
@@ -702,9 +702,9 @@ export function PassItExperience() {
           <section className="passit-panel">
             <div className="passit-panel-head">
               <div>
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> Pass It Marketplace</span>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {t("passitMarketplace")}</span>
                 <h2 className="passit-section-title">
-                  {view === "give" ? "Give It — Free Donations" : view === "buy" ? "Buy It — Explore Materials" : view === "sell" ? "Sell It — Your Listings" : "All Materials"}
+                  {view === "give" ? t("passitGiveDesc") : view === "buy" ? t("passitBuyDesc") : view === "sell" ? t("passitSellDesc") : t("passitMarketplaceDesc")}
                 </h2>
               </div>
               <div className="passit-panel-actions flex flex-wrap gap-2">
@@ -718,10 +718,10 @@ export function PassItExperience() {
                     go("requests");
                   }}
                 >
-                  Can&apos;t find it? Request
+                  {t("passitWantBtn")}
                 </button>
                 <button type="button" className="btn btn-primary !py-2.5 !px-4 text-sm" onClick={() => openPublish(view === "buy" || view === "sell" ? "SELL" : "GIVE")}>
-                  {view === "buy" || view === "sell" ? "+ Sell Your Materials" : "+ Share for Free"}
+                  {view === "buy" || view === "sell" ? "+ " + t("passitSell") : "+ " + t("passitGive")}
                 </button>
               </div>
             </div>
@@ -729,12 +729,12 @@ export function PassItExperience() {
             {view === "give" && (
               <div className="passit-give-banner">
                 <strong>{PASSIT_BADGE}</strong>
-                <span>Every donation below is shared freely by a student. No price, no payment — just knowledge passed on.</span>
+                <span>{t("passitGiveDesc")}</span>
               </div>
             )}
             {view === "sell" && (
               <div className="passit-give-banner passit-sell-banner">
-                <strong>Your published offers</strong>
+                <strong>{t("passitMyOffersDesc")}</strong>
                 <span>Manage, edit, pause, or remove your listings at any time.</span>
               </div>
             )}
@@ -744,25 +744,25 @@ export function PassItExperience() {
                 <div className="passit-filters">
                   <input className="input" type="search" placeholder="Search subject, module, lesson, or keyword..." value={q} onChange={(e) => setQ(e.target.value)} />
                   <select className="input" value={fSubject} onChange={(e) => setFSubject(e.target.value)}>
-                    <option value="">All subjects</option>
+                    <option value="">{t("passitAllSubjects")}</option>
                     {subjects.map((s) => <option key={s.id} value={s.id}>{lang === "ar" ? s.nameAr : s.nameFr}</option>)}
                   </select>
                   <select className="input" value={fLevel} onChange={(e) => setFLevel(e.target.value)}>
-                    <option value="">All levels</option>
+                    <option value="">{t("passitAllLevels")}</option>
                     {PASSIT_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
                   </select>
                   <select className="input" value={fType} onChange={(e) => setFType(e.target.value)}>
-                    <option value="">All types</option>
+                    <option value="">{t("passitAllTypes")}</option>
                     {PASSIT_TYPES.map((ty) => <option key={ty} value={ty}>{ty}</option>)}
                   </select>
                 </div>
                 {view !== "give" && (
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <select className="input !w-auto min-w-[160px] text-sm" value={fPriceType} onChange={(e) => setFPriceType(e.target.value)}>
-                      <option value="">All pricing types</option>
-                      <option value="FIXED">Fixed price</option>
-                      <option value="NEGOTIABLE">Negotiable price</option>
-                      <option value="FREE">Free donation</option>
+                      <option value="">{t("passitAllPrices")}</option>
+                      <option value="FIXED">{t("passitFixed")}</option>
+                      <option value="NEGOTIABLE">{t("passitNegotiable")}</option>
+                      <option value="FREE">{t("passitFree")}</option>
                     </select>
                     <input
                       className="input !w-auto max-w-[160px] text-sm"
@@ -778,7 +778,7 @@ export function PassItExperience() {
                         className="btn btn-ghost text-sm"
                         onClick={() => { setQ(""); setFSubject(""); setFLevel(""); setFType(""); setFPriceType(""); setFMaxPrice(""); }}
                       >
-                        Reset filters
+                        {t("passitReset")}
                       </button>
                     )}
                   </div>
@@ -802,7 +802,7 @@ export function PassItExperience() {
                       go("requests");
                     }}
                   >
-                    Can&apos;t find what you&apos;re looking for? Publish a Request.
+                    {t("passitWantTitle")}
                   </button>
                 </div>
               ) : (
@@ -828,7 +828,7 @@ export function PassItExperience() {
                             type="button"
                             className={`passit-save-btn ${isSaved ? "is-saved" : ""}`}
                             onClick={() => toggleSave(m.id)}
-                            title={isSaved ? "Remove bookmark" : "Save offer"}
+                            title={isSaved ? t("passitRemoveSaved") : t("passitSaveOffer")}
                             aria-label="Bookmark offer"
                           >
                             {isSaved ? "★" : "☆"}
@@ -865,7 +865,7 @@ export function PassItExperience() {
                         </div>
                         {isOwner ? (
                           <div className="passit-owner-actions">
-                            <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>Edit</button>
+                            <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>{t("edit")}</button>
                             <button type="button" onClick={() => changeStatus(m, m.status === "PAUSED" ? "ACTIVE" : "PAUSED")}>
                               {m.status === "PAUSED" ? "Resume" : "Pause"}
                             </button>
@@ -873,9 +873,9 @@ export function PassItExperience() {
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
-                            <Link href={`/pass-it/${m.id}`} className="passit-detail-link">Details</Link>
+                            <Link href={`/pass-it/${m.id}`} className="passit-detail-link">{t("passitDetails")}</Link>
                             <button type="button" className="passit-contact-btn" onClick={() => requestMaterial(m)}>
-                              {m.isFree ? "Contact Donor →" : "Contact →"}
+                              {t("contact")}
                             </button>
                           </div>
                         )}
@@ -893,9 +893,9 @@ export function PassItExperience() {
           <section className="passit-panel passit-publish-panel">
             <div className="passit-panel-head">
               <div>
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {editing ? "Edit material" : publishMode === "GIVE" ? "Give It" : "Sell It"}</span>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {editing ? t("edit") : publishMode === "GIVE" ? t("passitGive") : t("passitSell")}</span>
                 <h2 className="passit-section-title">
-                  {editing ? "Update your material" : publishMode === "GIVE" ? "Give Knowledge. Make a Difference." : "Share Your Work. Earn From It."}
+                  {editing ? t("passitUpdateBtn") : publishMode === "GIVE" ? t("passitGiveDesc") : t("passitSellDesc")}
                 </h2>
               </div>
               <div className="passit-mode-switch">
@@ -913,35 +913,35 @@ export function PassItExperience() {
 
             {!studentId ? (
               <div className="passit-empty">
-                You need a student account to publish materials. <Link href="/" className="underline font-bold">Sign in →</Link>
+                {t("passitYou")} need a student account to publish materials. <Link href="/" className="underline font-bold">Sign in →</Link>
               </div>
             ) : (
               <form onSubmit={submitPublish} className="passit-form">
                 <div className="passit-form-two">
                   <div>
-                    <label className="label">Material title</label>
+                    <label className="label">{t("passitTitle")}</label>
                     <input className="input" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} required />
                   </div>
                   <div>
                     <label className="label">Subject / module</label>
                     <select className="input" value={form.subjectId} onChange={(e) => setForm({ ...form, subjectId: e.target.value })} required>
-                      <option value="">Select a subject</option>
+                      <option value="">{t("passitAllSubjects")}</option>
                       {subjects.map((s) => <option key={s.id} value={s.id}>{lang === "ar" ? s.nameAr : s.nameFr}</option>)}
                     </select>
                   </div>
                 </div>
                 <div className="passit-form-two">
                   <div>
-                    <label className="label">Academic level</label>
+                    <label className="label">{t("passitLevel")}</label>
                     <select className="input" value={form.academicLevel} onChange={(e) => setForm({ ...form, academicLevel: e.target.value })} required>
-                      <option value="">Select a level</option>
+                      <option value="">{t("passitAllLevels")}</option>
                       {PASSIT_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="label">Material type</label>
+                    <label className="label">{t("passitType")}</label>
                     <select className="input" value={form.materialType} onChange={(e) => setForm({ ...form, materialType: e.target.value })} required>
-                      <option value="">Select a type</option>
+                      <option value="">{t("passitAllTypes")}</option>
                       {PASSIT_TYPES.map((ty) => <option key={ty} value={ty}>{ty}</option>)}
                     </select>
                   </div>
@@ -949,7 +949,7 @@ export function PassItExperience() {
 
                 {publishMode === "SELL" && (
                   <div className="passit-pricing-box">
-                    <label className="label">Pricing option</label>
+                    <label className="label">{t("passitPriceType")}</label>
                     <div className="passit-form-two mt-1">
                       <label className={`passit-price-option ${form.priceType === "FIXED" ? "is-selected" : ""}`}>
                         <input
@@ -994,11 +994,11 @@ export function PassItExperience() {
                 )}
 
                 <div>
-                  <label className="label">Description</label>
+                  <label className="label">{t("passitDescription")}</label>
                   <textarea className="input min-h-28" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} required />
                 </div>
                 <div>
-                  <label className="label">Upload images or PDF files <span className="text-[#7a8a85] font-normal">(max {MAX_FILES}, 2 MB each)</span></label>
+                  <label className="label">{t("passitUpload")} <span className="text-[#7a8a85] font-normal">(max {MAX_FILES}, 2 MB each)</span></label>
                   <input
                     className="input"
                     type="file"
@@ -1013,33 +1013,33 @@ export function PassItExperience() {
                 </div>
                 <div className="passit-form-two">
                   <div>
-                    <label className="label">Delivery method {publishMode === "GIVE" ? "(for physical materials)" : ""}</label>
+                    <label className="label">{t("passitType")} {publishMode === "GIVE" ? "" : ""}</label>
                     <input className="input" placeholder="e.g. Campus handover, PDF sent by message" value={form.deliveryMethod} onChange={(e) => setForm({ ...form, deliveryMethod: e.target.value })} />
                   </div>
                   <div>
-                    <label className="label">Contact note <span className="text-[#7a8a85] font-normal">(optional — students message you inside Pass It)</span></label>
+                    <label className="label">{t("passitContactNote")} <span className="text-[#7a8a85] font-normal">({t("passitOptional")})</span></label>
                     <input className="input" value={form.contactInfo} onChange={(e) => setForm({ ...form, contactInfo: e.target.value })} />
                   </div>
                 </div>
                 <div className="passit-form-actions">
                   <button type="submit" className="btn btn-primary auth-submit" disabled={busy}>
-                    <span>{busy ? "Publishing..." : editing ? "Save changes" : publishMode === "GIVE" ? "Share for Free" : "Publish Offer"}</span>
+                    <span>{busy ? t("publishing") : editing ? t("saveChanges") : publishMode === "GIVE" ? t("passitShareFree") : t("passitPublishBtn")}</span>
                   </button>
-                  <button type="button" className="btn btn-outline" onClick={() => go("materials", publishMode === "GIVE" ? "give" : "buy")}>Cancel</button>
+                  <button type="button" className="btn btn-outline" onClick={() => go("materials", publishMode === "GIVE" ? "give" : "buy")}>{t("cancel")}</button>
                 </div>
               </form>
             )}
 
             {studentId && myMaterials.length > 0 && (
               <div className="passit-mine">
-                <h3>Your Materials ({myMaterials.length})</h3>
+                <h3>{t("passitMyOffers")} ({myMaterials.length})</h3>
                 <div className="passit-mine-list">
                   {myMaterials.map((m) => (
                     <div key={m.id} className="passit-mine-row">
                       <span className={`passit-tag ${m.isFree ? "passit-tag-free" : "passit-tag-price"}`}>{formatMaterialPrice(m)}</span>
                       <b>{m.title}</b>
                       <span className="passit-mine-status">{m.status}</span>
-                      <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>Edit</button>
+                      <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>{t("edit")}</button>
                       <button type="button" onClick={() => changeStatus(m, m.status === "PAUSED" ? "ACTIVE" : "PAUSED")}>{m.status === "PAUSED" ? "Resume" : "Pause"}</button>
                       <button type="button" className="is-danger" onClick={() => removeMaterial(m)}>Remove</button>
                     </div>
@@ -1055,7 +1055,7 @@ export function PassItExperience() {
           <section className="passit-panel">
             <div className="passit-panel-head">
               <div>
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> Student Requests</span>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {t("passitRequests")}</span>
                 <h2 className="passit-section-title">Can&apos;t find what you&apos;re looking for?</h2>
               </div>
               <button
@@ -1068,22 +1068,22 @@ export function PassItExperience() {
                   setShowWantForm((v) => !v);
                 }}
               >
-                {showWantForm ? "Close form" : "Publish a Request"}
+                {showWantForm ? "Close form" : t("passitRequestPublish")}
               </button>
             </div>
 
             {showWantForm && (
               <form onSubmit={submitWant} className="passit-want-form mb-8">
-                <h3 className="passit-subtitle">{editingWant ? "Edit your request" : "Publish a Material Request"}</h3>
+                <h3 className="passit-subtitle">{editingWant ? t("edit") : t("passitRequestPublish")}</h3>
                 <div className="passit-form-two">
                   <div>
-                    <label className="label">Request title</label>
+                    <label className="label">{t("passitRequestTitle")}</label>
                     <input className="input" placeholder="e.g. Complete Analyse 1 lecture notes" value={wantForm.title} onChange={(e) => setWantForm({ ...wantForm, title: e.target.value })} required />
                   </div>
                   <div>
                     <label className="label">Subject / module</label>
                     <select className="input" value={wantForm.subjectId} onChange={(e) => setWantForm({ ...wantForm, subjectId: e.target.value })} required>
-                      <option value="">Select a subject</option>
+                      <option value="">{t("passitAllSubjects")}</option>
                       {subjects.map((s) => <option key={s.id} value={s.id}>{lang === "ar" ? s.nameAr : s.nameFr}</option>)}
                     </select>
                   </div>
@@ -1094,20 +1094,20 @@ export function PassItExperience() {
                     <input className="input" placeholder="e.g. Chapter 3: Integrals" value={wantForm.chapter} onChange={(e) => setWantForm({ ...wantForm, chapter: e.target.value })} />
                   </div>
                   <div>
-                    <label className="label">Academic level</label>
+                    <label className="label">{t("passitLevel")}</label>
                     <select className="input" value={wantForm.academicLevel} onChange={(e) => setWantForm({ ...wantForm, academicLevel: e.target.value })} required>
                       {PASSIT_LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
                     </select>
                   </div>
                   <div>
-                    <label className="label">Material type needed</label>
+                    <label className="label">{t("passitType")}</label>
                     <select className="input" value={wantForm.materialType} onChange={(e) => setWantForm({ ...wantForm, materialType: e.target.value })} required>
                       {PASSIT_TYPES.map((ty) => <option key={ty} value={ty}>{ty}</option>)}
                     </select>
                   </div>
                 </div>
                 <div>
-                  <label className="label">Additional description</label>
+                  <label className="label">{t("passitDescription")}</label>
                   <textarea className="input min-h-24" placeholder="Describe what you need..." value={wantForm.description} onChange={(e) => setWantForm({ ...wantForm, description: e.target.value })} required />
                 </div>
                 <div className="passit-form-two">
@@ -1116,13 +1116,13 @@ export function PassItExperience() {
                     <input className="input" type="number" min={0} placeholder="Optional" value={wantForm.budget} onChange={(e) => setWantForm({ ...wantForm, budget: e.target.value })} />
                   </div>
                   <div>
-                    <label className="label">Contact preference</label>
+                    <label className="label">{t("contactInfo")}</label>
                     <input className="input" value={wantForm.contactPref} onChange={(e) => setWantForm({ ...wantForm, contactPref: e.target.value })} />
                   </div>
                 </div>
                 <div className="passit-form-actions">
-                  <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Publishing..." : editingWant ? "Save changes" : "Publish Request"}</button>
-                  <button type="button" className="btn btn-outline" onClick={() => { setShowWantForm(false); setEditingWant(null); }}>Cancel</button>
+                  <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? t("publishing") : editingWant ? t("saveChanges") : t("passitRequestPublish")}</button>
+                  <button type="button" className="btn btn-outline" onClick={() => { setShowWantForm(false); setEditingWant(null); }}>{t("cancel")}</button>
                 </div>
               </form>
             )}
@@ -1173,13 +1173,13 @@ export function PassItExperience() {
                                 contactPref: w.contactPref || "",
                               });
                               setShowWantForm(true);
-                            }}>Edit</button>
-                            <button type="button" onClick={() => markWantFulfilled(w)}>Fulfilled</button>
-                            <button type="button" className="is-danger" onClick={() => removeWant(w)}>Delete</button>
+                            }}>{t("edit")}</button>
+                            <button type="button" onClick={() => markWantFulfilled(w)}>{t("passitFulfilled")}</button>
+                            <button type="button" className="is-danger" onClick={() => removeWant(w)}>{t("passitDelete")}</button>
                           </div>
                         ) : (
                           <button type="button" className="passit-contact-btn" onClick={() => respondIHaveThis(w)}>
-                            I Have This Material →
+                            {t("passitRequestHelp")} →
                           </button>
                         )}
                       </div>
@@ -1201,16 +1201,16 @@ export function PassItExperience() {
                       </div>
                       {r.status === "PENDING" && (
                         <div className="passit-owner-actions">
-                          <button type="button" onClick={() => decideRequest(r, "ACCEPTED")}>Accept</button>
-                          <button type="button" className="is-danger" onClick={() => decideRequest(r, "DECLINED")}>Decline</button>
+                          <button type="button" onClick={() => decideRequest(r, "ACCEPTED")}>{t("approve")}</button>
+                          <button type="button" className="is-danger" onClick={() => decideRequest(r, "DECLINED")}>{t("reject")}</button>
                         </div>
                       )}
                     </div>
                   ))}
                 </div>
                 <div>
-                  <h3 className="passit-subtitle">Offers You Requested ({outgoing.length})</h3>
-                  {outgoing.length === 0 ? <p className="passit-muted">You haven&apos;t requested any offers yet.</p> : outgoing.map((r) => (
+                  <h3 className="passit-subtitle">Offers {t("passitYou")} Requested ({outgoing.length})</h3>
+                  {outgoing.length === 0 ? <p className="passit-muted">{t("passitYou")} haven&apos;t requested any offers yet.</p> : outgoing.map((r) => (
                     <div key={r.id} className="passit-request-row">
                       <div>
                         <b>{r.material?.title}</b>
@@ -1229,8 +1229,8 @@ export function PassItExperience() {
           <section className="passit-panel">
             <div className="passit-panel-head">
               <div>
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> My Messages</span>
-                <h2 className="passit-section-title">Student Conversations</h2>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {t("passitMessages")}</span>
+                <h2 className="passit-section-title">{t("passitMessages")}</h2>
               </div>
               {unreadCount > 0 && <span className="badge">{unreadCount} unread</span>}
             </div>
@@ -1253,7 +1253,7 @@ export function PassItExperience() {
                   <>
                     <div className="passit-thread-head">
                       <b>{partnerInfo?.firstName} {partnerInfo?.lastName}</b>
-                      <span>Private messaging</span>
+                      <span>{t("passitMessagesDesc")}</span>
                     </div>
                     <div className="passit-thread-body">
                       {thread.length === 0 && <p className="passit-muted">Start the conversation.</p>}
@@ -1287,8 +1287,8 @@ export function PassItExperience() {
                           onChange={(e) => setReplyFile(e.target.files?.[0] || null)}
                         />
                       </label>
-                      <input className="input" value={reply} onChange={(e) => setReply(e.target.value)} placeholder={replyFile ? `Attach: ${replyFile.name}` : "Write a message..."} />
-                      <button type="submit" className="btn btn-primary">Send</button>
+                      <input className="input" value={reply} onChange={(e) => setReply(e.target.value)} placeholder={replyFile ? `Attach: ${replyFile.name}` : t("passitMessagePlaceholder")} />
+                      <button type="submit" className="btn btn-primary">{t("passitSend")}</button>
                     </form>
                   </>
                 ) : (

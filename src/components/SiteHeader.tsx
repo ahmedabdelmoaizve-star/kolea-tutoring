@@ -41,9 +41,10 @@ export function SiteHeader() {
           </div>
         </Link>
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1">
-            <button onClick={() => setLang("fr")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>FR</button>
-            <button onClick={() => setLang("ar")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "ar" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>AR</button>
+          <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1" aria-label={t("language")}>
+            <button onClick={() => setLang("fr")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>FR</button>
+            <button onClick={() => setLang("en")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "en" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>EN</button>
+            <button onClick={() => setLang("ar")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "ar" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>AR</button>
           </div>
           {me?.role ? (
             <Link href={homeHref} className="btn btn-outline !py-2.5 !px-4 text-sm hidden sm:inline-flex items-center gap-2">

@@ -65,10 +65,11 @@ export function DashboardShell({
                 <Link key={n.href} href={n.href} className={`nav-link ${pathname === n.href ? "active" : ""}`}>{n.label}</Link>
               ))}
             </nav>
-            <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1">
-              <button onClick={() => setLang("fr")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>FR</button>
-              <button onClick={() => setLang("ar")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "ar" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>AR</button>
-            </div>
+            <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1" aria-label={t("language")}>
+            <button onClick={() => setLang("fr")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>FR</button>
+            <button onClick={() => setLang("en")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "en" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>EN</button>
+            <button onClick={() => setLang("ar")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "ar" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>AR</button>
+          </div>
             <button onClick={logout} className="btn btn-outline !py-2.5 !px-4 text-sm">{t("logout")}</button>
           </div>
         </div>
