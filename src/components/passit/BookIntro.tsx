@@ -4,80 +4,12 @@ import { useEffect, useRef, useState } from "react";
 
 type Props = { onDone: () => void };
 
-/**
- * Synthesized book-opening sound (no external assets).
- * Cover lift + soft paper texture + warm "discovery" chord swell.
- */
-function createBookSound() {
-  const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-  if (!AudioCtx) return null;
-  const ctx: AudioContext = new AudioCtx();
-  const master = ctx.createGain();
-  master.gain.value = 0.9;
-  master.connect(ctx.destination);
-
-  const play = () => {
-    const t0 = ctx.currentTime + 0.05;
-
-    // Soft paper/cover rustle as the book opens.
-    const noiseDur = 0.55;
-    const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * noiseDur), ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) {
-      const t = i / data.length;
-      const env = Math.sin(t * Math.PI);
-      data[i] = (Math.random() * 2 - 1) * env * 0.22;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "bandpass";
-    filter.frequency.setValueAtTime(1400, t0);
-    filter.frequency.exponentialRampToValueAtTime(420, t0 + noiseDur);
-    filter.Q.value = 0.8;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.12);
-    g.gain.exponentialRampToValueAtTime(0.0001, t0 + noiseDur);
-    src.connect(filter).connect(g).connect(master);
-    src.start(t0);
-    src.stop(t0 + noiseDur + 0.02);
-
-    // Warm cinematic "discovery" chord as the book reveals.
-    [196, 293.66, 392].forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t0 + 0.12);
-      gain.gain.exponentialRampToValueAtTime(0.03 / (idx + 1), t0 + 0.95);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
-      osc.connect(gain).connect(master);
-      osc.start(t0 + 0.12);
-      osc.stop(t0 + 2.9);
-    });
-  };
-
-  return {
-    ctx,
-    play: async () => {
-      try {
-        if (ctx.state === "suspended") await ctx.resume();
-        play();
-      } catch {
-        /* audio optional */
-      }
-    },
-    close: () => { try { ctx.close(); } catch {} },
-  };
-}
-
 export function BookIntro({ onDone }: Props) {
   const [muted, setMuted] = useState(false);
   const [closing, setClosing] = useState(false);
   const [needsTap, setNeedsTap] = useState(false);
   const doneRef = useRef(false);
-  const soundRef = useRef<ReturnType<typeof createBookSound>>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const startedRef = useRef(false);
 
   useEffect(() => {
@@ -87,40 +19,51 @@ export function BookIntro({ onDone }: Props) {
       return;
     }
 
-    const sound = createBookSound();
-    soundRef.current = sound;
+    const audio = new Audio("/sounds/book-open.wav");
+    audio.preload = "auto";
+    audio.volume = 0.85;
+    audioRef.current = audio;
 
     const startSound = async () => {
-      if (startedRef.current || !sound || muted) return;
+      if (startedRef.current || !audioRef.current) return;
+      audioRef.current.currentTime = 0;
+      audioRef.current.muted = muted;
+      await audioRef.current.play();
       startedRef.current = true;
-      await sound.play();
+      setNeedsTap(false);
     };
 
-    startSound().catch(() => setNeedsTap(true));
-    window.setTimeout(() => {
-      if (sound?.ctx.state === "suspended") setNeedsTap(true);
-    }, 120);
+    startSound().catch(() => {
+      setNeedsTap(true);
+    });
 
     // Cover opens, brief hold, then enter Pass It.
     const timer = window.setTimeout(finish, 2600);
     return () => {
       window.clearTimeout(timer);
-      sound?.close();
+      audio.pause();
+      audio.src = "";
+      audioRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function enableSound() {
-    const sound = soundRef.current;
-    if (!sound) return;
+    const audio = audioRef.current;
+    if (!audio) return;
     try {
-      if (sound.ctx.state === "suspended") await sound.ctx.resume();
-      if (!startedRef.current && !muted) {
+      audio.muted = muted;
+      if (!startedRef.current) {
+        audio.currentTime = 0;
+        await audio.play();
         startedRef.current = true;
-        await sound.play();
+      } else {
+        await audio.play();
       }
       setNeedsTap(false);
-    } catch {}
+    } catch {
+      // keep hint visible
+    }
   }
 
   function finish() {
@@ -131,30 +74,37 @@ export function BookIntro({ onDone }: Props) {
   }
 
   async function handleSkip() {
-    await enableSound().catch(() => {});
+    const audio = audioRef.current;
+    if (audio) {
+      try { audio.pause(); } catch {}
+    }
     finish();
   }
 
   async function toggleMute() {
     const next = !muted;
     setMuted(next);
-    const sound = soundRef.current;
-    if (!sound) return;
-    try {
-      if (next) {
-        await sound.ctx.suspend();
-      } else {
-        await sound.ctx.resume();
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.muted = next;
+    if (!next) {
+      try {
         if (!startedRef.current) {
+          audio.currentTime = 0;
+          await audio.play();
           startedRef.current = true;
-          await sound.play();
+        } else if (audio.paused) {
+          await audio.play();
         }
+        setNeedsTap(false);
+      } catch {
+        setNeedsTap(true);
       }
-    } catch {}
+    }
   }
 
   const onStageInteract = async () => {
-    if (needsTap) await enableSound();
+    if (needsTap && !muted) await enableSound();
   };
 
   return (
