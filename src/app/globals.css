@@ -1567,3 +1567,230 @@ a.passit-file-chip:hover { background: #dff1e7; }
 @media (prefers-reduced-motion: reduce) {
   .logo-animated, .logo-animated-wrap::after { animation: none !important; transition: none !important; }
 }
+
+/* ===========================
+   EduPlus logo intro
+   =========================== */
+.brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% 40%, rgba(222, 247, 235, 0.95), transparent 70%),
+    linear-gradient(180deg, #fbfefd 0%, #eef7f2 55%, #e8f3ee 100%);
+  overflow: hidden;
+  transition: opacity .7s cubic-bezier(.4,0,.2,1), transform .7s cubic-bezier(.4,0,.2,1), filter .7s ease;
+}
+.brand-intro.is-leaving {
+  opacity: 0;
+  transform: scale(1.02);
+  filter: blur(6px);
+  pointer-events: none;
+}
+.brand-intro-bg { position: absolute; inset: 0; pointer-events: none; }
+.brand-intro-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(2px);
+  opacity: .7;
+}
+.brand-intro-orb-a {
+  width: min(42vw, 520px); height: min(42vw, 520px);
+  left: 50%; top: 42%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 40% 35%, rgba(183,255,217,.75), rgba(78,234,149,.18) 45%, transparent 72%);
+  animation: introOrb 5s ease-in-out infinite;
+}
+.brand-intro-orb-b {
+  width: min(26vw, 300px); height: min(26vw, 300px);
+  right: 12%; bottom: 14%;
+  background: radial-gradient(circle at 40% 35%, rgba(214,241,231,.9), rgba(46,139,99,.10) 55%, transparent 72%);
+  animation: introOrb 6s ease-in-out infinite reverse;
+}
+.brand-intro-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(46,139,99,.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(46,139,99,.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 60% 55% at 50% 45%, #000 30%, transparent 100%);
+}
+@keyframes introOrb {
+  0%,100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.06); }
+}
+.brand-intro-center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  text-align: center;
+}
+.brand-intro-logo-stage {
+  position: relative;
+  width: min(280px, 62vw);
+  height: min(280px, 62vw);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.brand-intro-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1px solid rgba(46, 139, 99, 0.22);
+  opacity: 0;
+  transform: scale(.75);
+}
+.brand-intro-ring-outer {
+  inset: 0;
+  border-color: rgba(46, 139, 99, 0.18);
+  box-shadow: 0 0 0 1px rgba(183,255,217,.25), inset 0 0 40px rgba(78,234,149,.05);
+  animation: introRing 1.4s cubic-bezier(.16,1,.3,1) .25s forwards;
+}
+.brand-intro-ring-inner {
+  inset: 18%;
+  border-color: rgba(46, 139, 99, 0.28);
+  background: radial-gradient(circle at 40% 35%, rgba(255,255,255,.75), rgba(232,247,240,.35) 60%, transparent 100%);
+  animation: introRing 1.2s cubic-bezier(.16,1,.3,1) .45s forwards;
+}
+@keyframes introRing {
+  0% { opacity: 0; transform: scale(.72); }
+  60% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1); }
+}
+.brand-intro-glow {
+  position: absolute;
+  width: 58%; height: 58%;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(78,234,149,.35) 0%, rgba(46,139,99,.12) 40%, transparent 72%);
+  filter: blur(10px);
+  opacity: 0;
+  animation: introGlow 1.8s ease-out .5s forwards;
+}
+@keyframes introGlow {
+  0% { opacity: 0; transform: scale(.6); }
+  40% { opacity: 1; transform: scale(1.05); }
+  100% { opacity: .85; transform: scale(1); }
+}
+.brand-intro-logo-wrap {
+  position: relative;
+  width: min(160px, 36vw);
+  height: min(160px, 36vw);
+  border-radius: 32px;
+  padding: 10px;
+  background: linear-gradient(180deg, rgba(255,255,255,.95), rgba(244,251,248,.92));
+  box-shadow: 0 18px 50px rgba(31,95,74,.18), 0 0 0 1px rgba(46,139,99,.10), 0 0 0 6px rgba(232,247,240,.8);
+  opacity: 0;
+  transform: translateY(18px) scale(.84);
+  filter: blur(8px);
+  animation: introLogoReveal 1.1s cubic-bezier(.16,1,.3,1) .35s forwards;
+  overflow: hidden;
+}
+@keyframes introLogoReveal {
+  0% { opacity: 0; transform: translateY(18px) scale(.84); filter: blur(8px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+.brand-intro-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 22px;
+  display: block;
+}
+.brand-intro-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: 32px;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.75) 45%, rgba(183,255,217,.45) 50%, transparent 65%);
+  transform: translateX(-140%) skewX(-16deg);
+  animation: introSheen 1.4s ease .9s forwards;
+  pointer-events: none;
+}
+@keyframes introSheen {
+  0% { transform: translateX(-140%) skewX(-16deg); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(160%) skewX(-16deg); opacity: 0; }
+}
+.brand-intro-wordmark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.brand-intro-name {
+  font-family: var(--font-display), "DM Sans", sans-serif;
+  font-size: clamp(34px, 6vw, 54px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #184a3a;
+  opacity: 0;
+  transform: translateY(14px);
+  animation: introFadeUp .9s cubic-bezier(.16,1,.3,1) .95s forwards;
+}
+.brand-intro-line {
+  width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #5bc89a, #2e8b63);
+  opacity: 0;
+  transform: scaleX(.2);
+  animation: introLine .8s cubic-bezier(.16,1,.3,1) 1.2s forwards;
+}
+@keyframes introLine {
+  to { opacity: 1; transform: scaleX(1); }
+}
+.brand-intro-tag {
+  font-size: clamp(12px, 2.2vw, 15px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5f7a71;
+  opacity: 0;
+  transform: translateY(10px);
+  animation: introFadeUp .9s cubic-bezier(.16,1,.3,1) 1.35s forwards;
+}
+@keyframes introFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.brand-intro-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(46,139,99,.20);
+  background: rgba(255,255,255,.72);
+  color: #3f6a5a;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+  opacity: 0;
+  animation: introFadeUp .6s ease 1.6s forwards;
+}
+.brand-intro-skip:hover {
+  transform: translateY(-2px);
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(31,95,74,.10);
+}
+@media (max-width: 640px) {
+  .brand-intro-center { gap: 22px; }
+  .brand-intro-skip { right: 16px; bottom: 16px; }
+  .brand-intro-tag { letter-spacing: 0.12em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro, .brand-intro * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
