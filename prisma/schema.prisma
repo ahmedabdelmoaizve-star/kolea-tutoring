@@ -32,6 +32,10 @@ model StudentProfile {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
   bookings     Booking[]
+  materials    Material[]
+  requests     MaterialRequest[]
+  sentMessages Message[]      @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
 }
 
 model TeacherProfile {
@@ -67,6 +71,7 @@ model Subject {
   transcripts     Transcript[]
   advertisements  Advertisement[]
   bookings        Booking[]
+  materials       Material[]
 }
 
 model TeacherSubject {
@@ -118,6 +123,68 @@ model SocialAccount {
   createdAt DateTime       @default(now())
 
   @@unique([teacherId, platform])
+}
+
+model Material {
+  id             String          @id @default(cuid())
+  ownerId        String
+  owner          StudentProfile  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title          String
+  subjectId      String
+  subject        Subject         @relation(fields: [subjectId], references: [id])
+  academicLevel  String
+  materialType   String
+  description    String
+  price          Int?            // null for free donations
+  isFree         Boolean         @default(false)
+  deliveryMethod String?
+  contactInfo    String?
+  status         String          @default("ACTIVE") // ACTIVE | PAUSED | REMOVED
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  files          MaterialFile[]
+  requests       MaterialRequest[]
+  messages       Message[]
+
+  @@index([status, isFree])
+}
+
+model MaterialFile {
+  id         String   @id @default(cuid())
+  materialId String
+  material   Material @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  url        String   // data URL (image/PDF) stored in DB for serverless safety
+  fileName   String
+  mimeType   String
+  createdAt  DateTime @default(now())
+}
+
+model MaterialRequest {
+  id         String         @id @default(cuid())
+  materialId String
+  material   Material       @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester  StudentProfile @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  message    String?
+  status     String         @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  createdAt  DateTime       @default(now())
+
+  @@unique([materialId, requesterId])
+}
+
+model Message {
+  id               String         @id @default(cuid())
+  senderId         String
+  sender           StudentProfile @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId       String
+  receiver         StudentProfile @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  materialId       String?
+  material         Material?      @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  body             String
+  readAt           DateTime?
+  createdAt        DateTime       @default(now())
+
+  @@index([senderId, receiverId, createdAt])
 }
 
 model Booking {

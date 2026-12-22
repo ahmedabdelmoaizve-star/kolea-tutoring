@@ -746,11 +746,682 @@ input, select, textarea { font: inherit; }
   .glow-cursor { display: none !important; }
 }
 
+/* ============================================================
+   Pass It — cinematic book opening, knowledge story & marketplace
+   ============================================================ */
+.passit-page { position: relative; overflow-x: hidden; }
+.passit-main { padding-block: 26px 72px; }
+
+/* ---------- Cinematic opening ---------- */
+.passit-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 42%, #215843 0%, #12382b 46%, #0b241c 100%);
+  color: #f3fbf7;
+  opacity: 1;
+  transition: opacity .5s ease, transform .5s ease;
+  animation: passitIntroIn .45s ease both;
+}
+.passit-intro.is-closing { opacity: 0; transform: scale(1.03); pointer-events: none; }
+@keyframes passitIntroIn { from { opacity: 0; } to { opacity: 1; } }
+
+.passit-intro::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(255,255,255,.14) .7px, transparent .7px);
+  background-size: 26px 26px;
+  opacity: .22;
+  -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000, transparent 85%);
+  mask-image: radial-gradient(ellipse 65% 60% at 50% 48%, #000, transparent 85%);
+}
+.passit-intro-light {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(190,255,220,.55) 0%, rgba(92,211,152,.22) 36%, transparent 70%);
+  filter: blur(26px);
+  opacity: 0;
+  animation: passitLightBloom 3.2s ease-out .45s forwards;
+}
+@keyframes passitLightBloom {
+  0% { opacity: 0; transform: scale(.35); }
+  45% { opacity: .55; transform: scale(.95); }
+  100% { opacity: .85; transform: scale(1.3); }
+}
+
+.passit-intro-camera {
+  position: relative;
+  z-index: 2;
+  perspective: 1300px;
+  perspective-origin: 50% 42%;
+  animation: passitCamera 3.4s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes passitCamera {
+  0% { transform: scale(.82) translateY(24px); opacity: 0; }
+  18% { transform: scale(.95) translateY(8px); opacity: 1; }
+  70% { transform: scale(1.04) translateY(-2px); opacity: 1; }
+  100% { transform: scale(1.12) translateY(-8px); opacity: 1; }
+}
+
+.passit-book {
+  position: relative;
+  width: 280px;
+  height: 380px;
+  transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateZ(-3deg);
+  filter: drop-shadow(0 34px 44px rgba(0,0,0,.42));
+}
+.passit-book-shadow {
+  position: absolute;
+  left: -30px; right: -30px; bottom: -34px; height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0,0,0,.48), transparent 72%);
+  filter: blur(10px);
+  transform: translateZ(-30px);
+  animation: passitShadowGrow 3s ease-out forwards;
+}
+@keyframes passitShadowGrow { from { transform: translateZ(-30px) scaleX(.65); opacity: .5; } to { transform: translateZ(-30px) scaleX(1.35); opacity: .9; } }
+.passit-book-spine {
+  position: absolute;
+  inset: 0 auto 0 -10px;
+  width: 14px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #0e3729, #225d46 60%, #17452f);
+  box-shadow: inset -2px 0 4px rgba(0,0,0,.35);
+  transform: translateZ(-6px);
+}
+
+/* Open interior spread revealed beneath the turning cover */
+.passit-book-inside {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  background: linear-gradient(90deg, #f4efe3 0%, #fffdf7 46%, #e7dfcf 50%, #fffdf7 54%, #f6f1e6 100%);
+  box-shadow: inset 0 0 28px rgba(120,100,65,.16), inset 0 1px 0 rgba(255,255,255,.9);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  padding: 28px 20px;
+  transform: translateZ(0);
+  animation: passitInsideFade .9s ease .9s both;
+}
+@keyframes passitInsideFade { from { opacity: .35; } to { opacity: 1; } }
+.passit-book-inside::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 26px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(80,64,40,.22), transparent);
+  pointer-events: none;
+}
+.passit-book-inside-l, .passit-book-inside-r {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-size: 14px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: #215c46;
+  opacity: 0;
+  animation: passitWordsIn .7s ease 1.65s forwards;
+}
+.passit-book-inside-r { animation-delay: 1.95s; }
+@keyframes passitWordsIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.passit-inside-glyph { font-size: 22px; color: #2ea872; }
+
+/* Turning leaf pages */
+.passit-book-page {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px 10px 10px 3px;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 27px, rgba(140,125,95,.08) 27px 28px),
+    linear-gradient(90deg, #efe7d8 0%, #fffdf8 12%, #fffdf8 88%, #e9e0cf 100%);
+  box-shadow: 4px 4px 16px rgba(0,0,0,.22);
+  padding: 34px 26px;
+}
+.passit-book-page-1 { animation: passitTurn1 1.5s cubic-bezier(.36,.05,.2,1) .55s forwards; }
+.passit-book-page-2 { animation: passitTurn2 1.6s cubic-bezier(.36,.05,.2,1) .78s forwards; }
+@keyframes passitTurn1 {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: rotateY(-168deg); opacity: 0; }
+}
+@keyframes passitTurn2 {
+  0% { transform: rotateY(0deg); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: rotateY(-162deg); opacity: 0; }
+}
+.passit-page-lines {
+  width: 100%; height: 100%;
+  background: repeating-linear-gradient(0deg, transparent 0 25px, rgba(91,82,62,.13) 25px 26px);
+  -webkit-mask-image: linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 96%);
+  mask-image: linear-gradient(90deg, transparent 8%, #000 18%, #000 84%, transparent 96%);
+}
+
+/* Front cover */
+.passit-book-cover {
+  position: absolute;
+  inset: 0;
+  border-radius: 4px 12px 12px 4px;
+  transform-origin: left center;
+  backface-visibility: hidden;
+  transform-style: preserve-3d;
+  background:
+    radial-gradient(circle at 25% 18%, rgba(255,255,255,.12), transparent 42%),
+    linear-gradient(145deg, #22664c 0%, #184a3a 52%, #0f3428 100%);
+  border: 1px solid rgba(255,255,255,.24);
+  box-shadow: inset 5px 0 14px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.25), 6px 10px 26px rgba(0,0,0,.3);
+  animation: passitCoverOpen 1.9s cubic-bezier(.32,.04,.18,1) .42s forwards;
+}
+@keyframes passitCoverOpen {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(-172deg); }
+}
+.passit-cover-frame {
+  position: absolute;
+  inset: 22px;
+  border: 1px solid rgba(224,247,234,.42);
+  border-radius: 8px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 18px;
+}
+.passit-cover-mark {
+  width: 66px; height: 66px; border-radius: 18px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(255,255,255,.12);
+  border: 1px solid rgba(255,255,255,.26);
+  color: #c8f5db;
+  margin-bottom: 20px;
+}
+.passit-cover-title { font-size: 31px; font-weight: 850; letter-spacing: -.03em; color: #fff; }
+.passit-cover-sub { font-size: 10.5px; line-height: 1.5; color: #bfe4d2; margin-top: 8px; max-width: 170px; }
+.passit-cover-rule { width: 42px; height: 2px; border-radius: 2px; background: #67d6a0; margin-top: 22px; }
+
+.passit-intro-caption {
+  position: relative;
+  z-index: 2;
+  margin-top: 34px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: #bfe7d3;
+  opacity: 0;
+  animation: passitWordsIn .8s ease 1.9s forwards;
+}
+.passit-intro-controls {
+  position: absolute;
+  bottom: 28px; inset-inline: 28px;
+  z-index: 3;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.passit-intro-mute, .passit-intro-skip {
+  border: 1px solid rgba(255,255,255,.24);
+  background: rgba(255,255,255,.08);
+  backdrop-filter: blur(8px);
+  color: #e9f8f0;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 12px; font-weight: 700;
+  transition: background .2s ease, transform .2s ease;
+}
+.passit-intro-mute:hover, .passit-intro-skip:hover { background: rgba(255,255,255,.18); transform: translateY(-1px); }
+
+/* ---------- Top bar & navigation ---------- */
+.passit-topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin-bottom: 22px;
+  animation: passitRise .55s ease both;
+}
+@keyframes passitRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.passit-brand { display: flex; align-items: center; gap: 14px; }
+.passit-brand-mark {
+  width: 46px; height: 46px; border-radius: 14px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #1f5f4a, #2ea872);
+  color: #fff;
+  box-shadow: 0 10px 24px rgba(31,95,74,.18);
+}
+.passit-brand-title { font-size: 24px; font-weight: 850; letter-spacing: -.03em; color: #153b2f; }
+.passit-brand-sub { font-size: 12px; color: #6b8379; font-weight: 600; }
+.passit-topbar-actions { display: flex; align-items: center; gap: 10px; }
+.passit-replay {
+  border: 1px solid #cfe3d9; background: rgba(255,255,255,.8); color: #2e6c55;
+  border-radius: 12px; padding: 9px 14px; font-size: 12.5px; font-weight: 700;
+  transition: all .2s ease;
+}
+.passit-replay:hover { background: #e8f5ee; border-color: #67b892; transform: translateY(-1px); }
+
+.passit-nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 7px; border-radius: 16px;
+  background: rgba(255,255,255,.86);
+  border: 1px solid #d7e7df;
+  box-shadow: 0 8px 26px rgba(31,95,74,.05);
+  margin-bottom: 28px;
+  animation: passitRise .6s ease .05s both;
+}
+.passit-nav-btn {
+  border: 0; background: transparent; color: #5a7168;
+  padding: 10px 16px; border-radius: 11px;
+  font-size: 13px; font-weight: 700;
+  transition: background .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+.passit-nav-btn:hover { background: #f0f8f4; color: #1f5f4a; transform: translateY(-1px); }
+.passit-nav-btn.is-active {
+  background: linear-gradient(130deg, #1f5f4a, #2b8561);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(31,95,74,.2);
+}
+.passit-toast {
+  position: sticky; top: 76px; z-index: 25;
+  margin-bottom: 16px;
+  padding: 12px 18px; border-radius: 13px;
+  background: #184a3a; color: #fff; font-size: 13.5px; font-weight: 700;
+  box-shadow: 0 12px 30px rgba(24,74,58,.22);
+  animation: passitRise .3s ease both;
+}
+
+/* ---------- Introduction story ---------- */
+.passit-intro-section {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+  gap: 32px;
+  align-items: center;
+  padding: 46px 44px;
+  border-radius: 26px;
+  background: linear-gradient(145deg, #ffffff 0%, #f2faf6 62%, #e7f5ed 100%);
+  border: 1px solid #d2e6dc;
+  box-shadow: 0 24px 60px rgba(24,74,58,.08);
+  animation: passitRise .65s ease .1s both;
+}
+.passit-intro-section::before {
+  content: "";
+  position: absolute; top: -90px; inset-inline-end: -80px;
+  width: 300px; height: 300px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,168,114,.16), transparent 70%);
+  pointer-events: none;
+}
+.passit-intro-copy { position: relative; z-index: 2; }
+.passit-eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: #2e8b63;
+}
+.passit-eyebrow-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #2ea872;
+  box-shadow: 0 0 0 4px rgba(46,168,114,.16);
+}
+.passit-headline {
+  margin: 14px 0 18px;
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 850; line-height: 1.14; letter-spacing: -.035em;
+  color: #143a2e;
+  background: linear-gradient(120deg, #143a2e 20%, #1f6c50 70%, #2ea872 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.passit-paragraph { font-size: 15px; line-height: 1.78; color: #4c655c; margin: 0 0 12px; max-width: 600px; }
+.passit-quote {
+  margin-top: 22px;
+  display: flex; align-items: center; gap: 14px;
+  font-size: 15px; font-weight: 750; color: #1c5a43;
+}
+.passit-quote-line { width: 34px; height: 2px; border-radius: 2px; background: #2ea872; flex: none; }
+
+/* Knowledge transfer visual */
+.passit-transfer {
+  position: relative;
+  height: 290px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding-inline: 18px;
+}
+.passit-transfer-orbit {
+  position: absolute;
+  width: 270px; height: 270px; border-radius: 50%;
+  border: 1px dashed rgba(46,168,114,.32);
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  animation: passitOrbitSpin 32s linear infinite;
+}
+@keyframes passitOrbitSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.passit-transfer-node {
+  position: relative; z-index: 2;
+  width: 118px; height: 146px;
+  border-radius: 18px;
+  background: linear-gradient(160deg, #fff, #eef8f2);
+  border: 1px solid #cde4d8;
+  box-shadow: 0 16px 32px rgba(31,95,74,.10);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 14px;
+  animation: passitFloatSoft 5.5s ease-in-out infinite;
+}
+.passit-transfer-node-b { animation-delay: -2.6s; }
+@keyframes passitFloatSoft { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+.passit-node-label { font-size: 11px; font-weight: 800; color: #1f5f4a; letter-spacing: .05em; text-transform: uppercase; }
+.passit-float-page {
+  position: absolute;
+  width: 54px; height: 68px;
+  border-radius: 5px;
+  background: linear-gradient(160deg, #fffdf8, #eef5ef);
+  border: 1px solid #d7e7df;
+  box-shadow: 0 8px 18px rgba(31,95,74,.12);
+  background-image: repeating-linear-gradient(0deg, transparent 0 9px, rgba(46,168,114,.14) 9px 10px);
+  top: 16px; left: 50%;
+}
+.passit-float-page-1 { transform: translateX(-50%) rotate(-9deg); }
+.passit-float-page-2 { transform: translateX(-40%) rotate(7deg) translateY(6px); }
+.passit-float-page-3 { transform: translateX(-50%) rotate(8deg); background-color: #e9f7ef; }
+.passit-transfer-path {
+  position: absolute; z-index: 1;
+  left: 108px; right: 108px; top: 50%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #46c58c 20%, #46c58c 80%, transparent);
+  opacity: .8;
+}
+.passit-transfer-path::before, .passit-transfer-path::after {
+  content: ""; position: absolute; top: -4px; width: 10px; height: 10px; border-radius: 50%;
+  background: #2ea872; box-shadow: 0 0 12px rgba(46,168,114,.7);
+}
+.passit-transfer-path::before { left: 12%; }
+.passit-transfer-path::after { right: 12%; }
+.passit-transfer-spark {
+  position: absolute; top: -5px; left: 0;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: #fff; border: 2px solid #2ea872;
+  box-shadow: 0 0 16px 4px rgba(46,168,114,.55);
+  animation: passitSparkTravel 3.4s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+@keyframes passitSparkTravel {
+  0% { left: 8%; opacity: 0; transform: scale(.6); }
+  15% { opacity: 1; transform: scale(1); }
+  85% { opacity: 1; }
+  100% { left: 92%; opacity: 0; transform: scale(.6); }
+}
+
+/* ---------- Three service cards ---------- */
+.passit-services {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 26px;
+}
+.passit-service-card {
+  position: relative;
+  overflow: hidden;
+  display: flex; flex-direction: column; align-items: flex-start;
+  text-align: start;
+  min-height: 340px;
+  padding: 28px 26px 24px;
+  border-radius: 22px;
+  border: 1px solid #d3e5dc;
+  background: linear-gradient(160deg, #ffffff, #f4faf7);
+  box-shadow: 0 14px 36px rgba(31,95,74,.06);
+  transition: transform .32s cubic-bezier(.22,1,.36,1), box-shadow .32s ease, border-color .25s ease;
+  animation: passitRise .65s ease both;
+}
+.passit-service-card:nth-child(2) { animation-delay: .12s; }
+.passit-service-card:nth-child(3) { animation-delay: .24s; }
+.passit-service-card::before {
+  content: "";
+  position: absolute; top: 0; inset-inline: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, #2ea872, transparent);
+  opacity: 0; transition: opacity .25s ease;
+}
+.passit-service-card::after {
+  content: "";
+  position: absolute; bottom: -40px; inset-inline-end: -40px;
+  width: 170px; height: 170px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(46,168,114,.11), transparent 70%);
+  pointer-events: none;
+  transition: transform .35s ease;
+}
+/* Folded page corner detail */
+.passit-service-card .passit-service-icon::after {
+  content: "";
+  position: absolute; top: 0; inset-inline-end: 0;
+  border-top: 12px solid rgba(255,255,255,.6);
+  border-inline-start: 12px solid transparent;
+}
+.passit-service-card:hover { transform: translateY(-7px); box-shadow: 0 26px 54px rgba(31,95,74,.13); border-color: #7cc3a0; }
+.passit-service-card:hover::before { opacity: 1; }
+.passit-service-card:hover::after { transform: scale(1.3); }
+.passit-service-icon {
+  position: relative;
+  width: 56px; height: 56px; border-radius: 16px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #e7f5ed, #d3ecdf);
+  color: #1f5f4a;
+  margin-bottom: 24px;
+  overflow: hidden;
+  transition: transform .3s cubic-bezier(.22,1,.36,1), background .3s ease, color .3s ease;
+}
+.passit-service-card:hover .passit-service-icon { transform: rotate(-6deg) scale(1.06); background: #1f5f4a; color: #fff; }
+.passit-service-kicker { font-size: 11px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; color: #2e8b63; }
+.passit-service-card h2 { margin: 10px 0 12px; font-size: 20px; font-weight: 850; line-height: 1.25; letter-spacing: -.02em; color: #153b2f; }
+.passit-service-card p { font-size: 13.5px; line-height: 1.7; color: #5d736a; margin: 0 0 22px; flex: 1; }
+.passit-service-cta {
+  position: relative; z-index: 1;
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13.5px; font-weight: 800; color: #1f5f4a;
+}
+.passit-service-cta span { transition: transform .25s cubic-bezier(.22,1,.36,1); }
+.passit-service-card:hover .passit-service-cta span { transform: translateX(5px); }
+[dir="rtl"] .passit-service-card:hover .passit-service-cta span { transform: translateX(-5px) scaleX(-1); }
+
+.passit-service-sell {
+  background: linear-gradient(160deg, #f7fbf8, #e8f3ec 70%, #dceee4 100%);
+}
+.passit-service-sell .passit-service-icon { background: linear-gradient(145deg, #1f5f4a, #2e9a6b); color: #fff; }
+.passit-service-sell .passit-service-kicker { color: #1f5f4a; }
+.passit-service-give {
+  background: linear-gradient(160deg, #fffef8, #f0fbf3 58%, #e2f7e9 100%);
+  border-color: #bfe6cf;
+}
+.passit-service-give::before { background: linear-gradient(90deg, transparent, #46c58c, #9ce6b9, transparent); }
+.passit-service-give .passit-service-icon { background: linear-gradient(145deg, #fff7e4, #d7f4e1); color: #1f7a50; }
+.passit-service-ribbon {
+  position: absolute; top: 14px; inset-inline-end: -34px;
+  transform: rotate(32deg);
+  width: 170px; text-align: center;
+  padding: 5px 0;
+  background: linear-gradient(90deg, #2ea872, #46c58c);
+  color: #fff;
+  font-size: 8px; font-weight: 850; letter-spacing: .04em;
+  box-shadow: 0 4px 10px rgba(31,95,74,.16);
+}
+
+/* ---------- Panels, marketplace & forms ---------- */
+.passit-panel {
+  padding: 28px 30px 32px;
+  border-radius: 24px;
+  background: rgba(255,255,255,.92);
+  border: 1px solid #d5e6de;
+  box-shadow: 0 18px 48px rgba(31,95,74,.07);
+  animation: passitRise .5s ease both;
+}
+.passit-panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+.passit-section-title { margin: 8px 0 0; font-size: 26px; font-weight: 850; letter-spacing: -.025em; color: #153b2f; }
+.passit-give-banner {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
+  padding: 14px 18px; border-radius: 14px; margin-bottom: 20px;
+  background: linear-gradient(110deg, #e9f9ef, #f4fcf7);
+  border: 1px solid #bfe6cf;
+  font-size: 13px; color: #2c654c;
+}
+.passit-give-banner strong {
+  font-size: 11px; font-weight: 850; letter-spacing: .08em;
+  color: #fff; background: #2ea872; padding: 6px 11px; border-radius: 999px;
+}
+.passit-sell-banner { background: #f3f9f6; border-color: #d6e7de; }
+.passit-sell-banner strong { background: #1f5f4a; }
+.passit-filters { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 10px; margin-bottom: 22px; }
+.passit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(295px, 1fr)); gap: 16px; }
+.passit-card {
+  display: flex; flex-direction: column;
+  padding: 20px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1px solid #dce9e3;
+  box-shadow: 0 8px 22px rgba(31,95,74,.045);
+  transition: transform .25s cubic-bezier(.22,1,.36,1), box-shadow .25s ease, border-color .25s ease;
+}
+.passit-card:hover { transform: translateY(-4px); box-shadow: 0 18px 36px rgba(31,95,74,.10); border-color: #9fd0b8; }
+.passit-card-free {
+  background: linear-gradient(165deg, #fff, #f4fcf7);
+  border-color: #c5e8d3;
+}
+.passit-card.is-paused { opacity: .65; }
+.passit-card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; }
+.passit-tag { display: inline-flex; padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 850; letter-spacing: .05em; }
+.passit-tag-free { background: #2ea872; color: #fff; }
+.passit-tag-price { background: #e8f3ee; color: #1f5f4a; font-size: 12px; }
+.passit-status { font-size: 10px; font-weight: 800; color: #9a6b00; background: #fff6dd; padding: 4px 9px; border-radius: 999px; }
+.passit-card-title { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: #183c30; line-height: 1.35; }
+.passit-card-meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11.5px; font-weight: 700; color: #3d7a60; margin-bottom: 10px; }
+.passit-card-desc { font-size: 12.5px; line-height: 1.65; color: #61756d; margin: 0 0 12px; flex: 1; }
+.passit-card-delivery { font-size: 11.5px; color: #4d6a5e; background: #f2f8f5; border-radius: 9px; padding: 7px 10px; margin-bottom: 10px; }
+.passit-card-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.passit-file-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 9px; border-radius: 8px;
+  background: #eff7f3; border: 1px solid #d8e9e0;
+  font-size: 11px; font-weight: 700; color: #2a5b49;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  transition: background .2s ease;
+}
+a.passit-file-chip:hover { background: #dff1e7; }
+.passit-card-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  border-top: 1px solid #e6f0eb; padding-top: 12px;
+}
+.passit-owner { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: #2f4a40; }
+.passit-owner-avatar {
+  width: 28px; height: 28px; flex: none; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #1f5f4a; color: #fff; font-size: 11px; font-weight: 800;
+}
+.passit-owner-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.passit-owner-actions button, .passit-mine-row button {
+  border: 1px solid #d5e6de; background: #fff; color: #2a5b49;
+  border-radius: 9px; padding: 6px 10px; font-size: 11.5px; font-weight: 700;
+  transition: all .18s ease;
+}
+.passit-owner-actions button:hover, .passit-mine-row button:hover { background: #e8f5ee; border-color: #7cc3a0; }
+.passit-owner-actions button.is-danger, .passit-mine-row button.is-danger { color: #b33a3a; border-color: #f0d0d0; }
+.passit-owner-actions button.is-danger:hover, .passit-mine-row button.is-danger:hover { background: #fff2f2; }
+.passit-contact-btn {
+  border: 0; border-radius: 10px; padding: 8px 13px;
+  background: linear-gradient(125deg, #1f5f4a, #2ea872);
+  color: #fff; font-size: 12px; font-weight: 800;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.passit-contact-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(31,95,74,.2); }
+.passit-empty { grid-column: 1 / -1; padding: 44px 20px; text-align: center; color: #6c8178; font-size: 14px; background: #f7fbf9; border: 1px dashed #cfe3d9; border-radius: 16px; }
+
+.passit-mode-switch {
+  display: inline-flex; padding: 4px; border-radius: 12px;
+  background: #ebf5ef; border: 1px solid #d4e7dd;
+}
+.passit-mode-switch button {
+  border: 0; background: transparent; color: #5a7168;
+  padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 700;
+  transition: all .2s ease;
+}
+.passit-mode-switch button.is-active { background: #fff; color: #1f5f4a; box-shadow: 0 3px 10px rgba(31,95,74,.1); }
+.passit-form { display: flex; flex-direction: column; gap: 16px; max-width: 820px; }
+.passit-form-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.passit-form-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.passit-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.passit-mine { margin-top: 32px; border-top: 1px solid #e3efe9; padding-top: 22px; }
+.passit-mine h3, .passit-subtitle { font-size: 15px; font-weight: 800; color: #1d4638; margin: 0 0 12px; }
+.passit-mine-list { display: flex; flex-direction: column; gap: 8px; }
+.passit-mine-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  padding: 11px 14px; border-radius: 12px;
+  background: #f8fcf9; border: 1px solid #e0ede6; font-size: 13px;
+}
+.passit-mine-row b { flex: 1; min-width: 160px; color: #24473c; }
+.passit-mine-status { font-size: 11px; font-weight: 800; color: #4d7a67; }
+
+.passit-two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.passit-request-row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px; border-radius: 13px; margin-bottom: 10px;
+  background: #f8fcf9; border: 1px solid #e0ede6; font-size: 13px; color: #23463b;
+}
+.passit-muted { color: #779087; font-size: 13px; }
+
+.passit-messages-layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 16px; min-height: 420px; }
+.passit-conv-list {
+  border: 1px solid #e0ede6; border-radius: 14px; padding: 10px;
+  background: #f9fcfb; max-height: 480px; overflow-y: auto;
+}
+.passit-conv {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: start;
+  padding: 10px; border: 1px solid transparent; border-radius: 11px;
+  background: transparent; transition: all .2s ease;
+}
+.passit-conv:hover, .passit-conv.is-active { background: #fff; border-color: #cfe3d9; box-shadow: 0 4px 12px rgba(31,95,74,.06); }
+.passit-conv-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.passit-conv-body b { font-size: 12.5px; color: #1f4638; }
+.passit-conv-body span { font-size: 11.5px; color: #779087; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.passit-unread { width: 8px; height: 8px; border-radius: 50%; background: #2ea872; flex: none; }
+.passit-thread {
+  display: flex; flex-direction: column;
+  border: 1px solid #e0ede6; border-radius: 14px; overflow: hidden;
+  background: #fff; padding: 14px;
+}
+.passit-thread-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid #e8f1ec; padding-bottom: 12px; margin-bottom: 12px; }
+.passit-thread-head b { color: #1f4638; font-size: 14px; }
+.passit-thread-head span { font-size: 11px; color: #779087; }
+.passit-thread-body { flex: 1; display: flex; flex-direction: column; gap: 10px; max-height: 360px; overflow-y: auto; padding-bottom: 10px; }
+.passit-bubble {
+  align-self: flex-start; max-width: 78%;
+  padding: 11px 14px; border-radius: 14px 14px 14px 4px;
+  background: #f0f7f3; color: #23473c; font-size: 13px; line-height: 1.55;
+}
+.passit-bubble.is-mine {
+  align-self: flex-end; border-radius: 14px 14px 4px 14px;
+  background: linear-gradient(130deg, #1f5f4a, #2b8561); color: #fff;
+}
+.passit-bubble-context { font-size: 10px; font-weight: 800; letter-spacing: .04em; opacity: .85; margin-bottom: 5px; }
+.passit-thread-form { display: flex; gap: 8px; border-top: 1px solid #e8f1ec; padding-top: 12px; }
+
+/* Responsive */
+@media (max-width: 980px) {
+  .passit-intro-section { grid-template-columns: 1fr; padding: 34px 28px; }
+  .passit-transfer { height: 220px; max-width: 400px; margin-inline: auto; }
+  .passit-services { grid-template-columns: 1fr; }
+  .passit-service-card { min-height: auto; }
+  .passit-filters { grid-template-columns: 1fr 1fr; }
+  .passit-two-col, .passit-messages-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .passit-main { padding-block: 18px 44px; }
+  .passit-panel { padding: 20px 16px 24px; border-radius: 18px; }
+  .passit-intro-section { padding: 26px 20px; border-radius: 20px; }
+  .passit-filters, .passit-form-two, .passit-form-three { grid-template-columns: 1fr; }
+  .passit-nav { flex-wrap: nowrap; overflow-x: auto; }
+  .passit-nav-btn { white-space: nowrap; }
+  .passit-book { width: 220px; height: 300px; }
+  .passit-cover-title { font-size: 25px; }
+  .passit-transfer-node { width: 96px; height: 126px; }
+  .passit-transfer-path { left: 88px; right: 88px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glow-cursor, .auth-atmosphere { display: none !important; }
-  .auth-page *, .reveal, .fade-in, .float-soft, .card, .btn, .input, .nav-link, .chip, .stat-card {
+  .auth-page *, .passit-page *, .passit-intro *, .reveal, .fade-in, .float-soft, .card, .btn, .input, .nav-link, .chip, .stat-card {
     animation: none !important;
     transition: none !important;
   }
-  .auth-deck-stage { transform: none !important; }
+  .auth-deck-stage, .passit-book-cover, .passit-book-page { transform: none !important; }
 }
