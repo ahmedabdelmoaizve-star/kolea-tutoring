@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthPanel } from "@/components/AuthPanel";
 import { AuthAtmosphere } from "@/components/AuthAtmosphere";
@@ -100,7 +101,9 @@ export default function Home() {
           </section>
 
           <section className="auth-side reveal reveal-delay-2">
-            <AuthPanel />
+            <Suspense fallback={<div className="auth-card auth-card--panel" />}>
+              <AuthPanel />
+            </Suspense>
             <p className="auth-side-note">
               {t("statsTitle")} — Pôle Universitaire de Koléa
             </p>

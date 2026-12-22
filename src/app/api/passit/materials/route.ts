@@ -17,12 +17,16 @@ export async function GET(req: NextRequest) {
   const mine = sp.get("mine") === "true";
   const session = await getSession();
 
+  if (!session || session.role !== "STUDENT") {
+    return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
+  }
+
   const where: any = {};
   if (mine) {
-    if (!session || session.role !== "STUDENT") return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
     const me = await prisma.studentProfile.findUnique({ where: { userId: session.userId }, select: { id: true } });
     if (!me) return NextResponse.json({ error: "NO_PROFILE" }, { status: 400 });
     where.ownerId = me.id;
+    where.status = { not: "REMOVED" };
   } else {
     where.status = "ACTIVE";
     if (view === "buy") where.isFree = false;
@@ -32,15 +36,32 @@ export async function GET(req: NextRequest) {
   const subject = sp.get("subject");
   const level = sp.get("level");
   const type = sp.get("type");
+  const priceType = sp.get("priceType");
+  const maxPriceRaw = sp.get("maxPrice");
   const q = (sp.get("q") || "").trim();
 
   if (subject) where.subjectId = subject;
   if (level) where.academicLevel = level;
   if (type) where.materialType = type;
+  if (priceType && ["FIXED", "NEGOTIABLE", "FREE"].includes(priceType)) {
+    where.priceType = priceType;
+  }
+  if (maxPriceRaw && maxPriceRaw.trim() !== "") {
+    const maxPrice = Number.parseInt(maxPriceRaw, 10);
+    if (Number.isFinite(maxPrice) && maxPrice >= 0) {
+      where.AND = [
+        ...(where.AND || []),
+        { OR: [{ isFree: true }, { priceType: "NEGOTIABLE" }, { price: { lte: maxPrice } }] },
+      ];
+    }
+  }
   if (q) {
     where.OR = [
       { title: { contains: q, mode: "insensitive" } },
       { description: { contains: q, mode: "insensitive" } },
+      { materialType: { contains: q, mode: "insensitive" } },
+      { subject: { nameFr: { contains: q, mode: "insensitive" } } },
+      { subject: { nameAr: { contains: q, mode: "insensitive" } } },
       { owner: { firstName: { contains: q, mode: "insensitive" } } },
       { owner: { lastName: { contains: q, mode: "insensitive" } } },
     ];
@@ -70,6 +91,8 @@ export async function POST(req: NextRequest) {
     const materialType = String(fd.get("materialType") || "").trim();
     const description = String(fd.get("description") || "").trim();
     const isFree = String(fd.get("isFree") || "") === "true";
+    const priceTypeRaw = String(fd.get("priceType") || (isFree ? "FREE" : "FIXED")).toUpperCase();
+    const priceType = isFree ? "FREE" : priceTypeRaw === "NEGOTIABLE" ? "NEGOTIABLE" : "FIXED";
     const deliveryMethod = String(fd.get("deliveryMethod") || "").trim();
     const contactInfo = String(fd.get("contactInfo") || "").trim();
     const priceRaw = String(fd.get("price") || "").trim();
@@ -81,9 +104,12 @@ export async function POST(req: NextRequest) {
     if (!subject) return NextResponse.json({ error: "INVALID_SUBJECT" }, { status: 400 });
 
     let price: number | null = null;
-    if (!isFree) {
+    if (!isFree && priceType === "FIXED") {
       price = Number.parseInt(priceRaw, 10);
       if (!Number.isFinite(price) || price < 0) return NextResponse.json({ error: "INVALID_PRICE" }, { status: 400 });
+    } else if (!isFree && priceType === "NEGOTIABLE" && priceRaw) {
+      const parsed = Number.parseInt(priceRaw, 10);
+      if (Number.isFinite(parsed) && parsed >= 0) price = parsed;
     }
 
     const files = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);
@@ -106,6 +132,7 @@ export async function POST(req: NextRequest) {
         materialType,
         description,
         price: isFree ? null : price,
+        priceType,
         isFree,
         deliveryMethod: deliveryMethod || null,
         contactInfo: contactInfo || null,

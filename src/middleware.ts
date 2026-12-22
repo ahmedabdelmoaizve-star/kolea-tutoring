@@ -15,6 +15,14 @@ async function getRole(req: NextRequest) {
   }
 }
 
+function safeNextPath(value: string | null) {
+  if (!value) return null;
+  if (!value.startsWith("/")) return null;
+  if (value.startsWith("//")) return null;
+  if (value.includes("\\")) return null;
+  return value;
+}
+
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const session = await getRole(req);
@@ -24,6 +32,8 @@ export async function middleware(req: NextRequest) {
       const url = req.nextUrl.clone();
       url.pathname = "/";
       url.searchParams.set("auth", "1");
+      const next = safeNextPath(pathname + (req.nextUrl.search || ""));
+      if (next) url.searchParams.set("next", next);
       return NextResponse.redirect(url);
     }
     if (pathname.startsWith("/dashboard/admin") && session.role !== "ADMIN") {
@@ -36,9 +46,25 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(new URL("/", req.url));
     }
   }
+
+  // Pass It is an exclusive authenticated-student area.
+  if (pathname === "/pass-it" || pathname.startsWith("/pass-it/")) {
+    if (!session) {
+      const url = new URL("/", req.url);
+      url.searchParams.set("auth", "1");
+      const next = safeNextPath(pathname + (req.nextUrl.search || ""));
+      if (next) url.searchParams.set("next", next);
+      return NextResponse.redirect(url);
+    }
+    if (session.role !== "STUDENT") {
+      return NextResponse.redirect(new URL("/", req.url));
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/pass-it", "/pass-it/:path*"],
 };
+

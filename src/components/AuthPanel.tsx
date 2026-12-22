@@ -1,12 +1,19 @@
 "use client";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
 import { AuthField } from "@/components/AuthField";
+
+function safeNextPath(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null;
+  return value;
+}
 
 export function AuthPanel() {
   const { t } = useI18n();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextPath = safeNextPath(searchParams.get("next"));
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,7 +28,7 @@ export function AuthPanel() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, next: nextPath }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -31,7 +38,7 @@ export function AuthPanel() {
         else setError(t("loginError"));
         return;
       }
-      router.push(data.redirect || "/dashboard/student");
+      router.push(data.redirect || nextPath || "/dashboard/student");
       router.refresh();
     } catch {
       setError(t("genericError"));

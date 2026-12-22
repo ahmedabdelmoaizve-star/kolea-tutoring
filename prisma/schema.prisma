@@ -31,11 +31,13 @@ model StudentProfile {
   photoUrl     String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
-  bookings     Booking[]
-  materials    Material[]
-  requests     MaterialRequest[]
-  sentMessages Message[]      @relation("SentMessages")
-  receivedMessages Message[] @relation("ReceivedMessages")
+  bookings         Booking[]
+  materials        Material[]
+  requests         MaterialRequest[]
+  wantRequests     WantRequest[]
+  savedMaterials   SavedMaterial[]
+  sentMessages     Message[]      @relation("SentMessages")
+  receivedMessages Message[]      @relation("ReceivedMessages")
 }
 
 model TeacherProfile {
@@ -72,6 +74,7 @@ model Subject {
   advertisements  Advertisement[]
   bookings        Booking[]
   materials       Material[]
+  wantRequests    WantRequest[]
 }
 
 model TeacherSubject {
@@ -135,7 +138,8 @@ model Material {
   academicLevel  String
   materialType   String
   description    String
-  price          Int?            // null for free donations
+  price          Int?            // null for free donations or negotiable without amount
+  priceType      String          @default("FIXED") // FIXED | NEGOTIABLE | FREE
   isFree         Boolean         @default(false)
   deliveryMethod String?
   contactInfo    String?
@@ -144,6 +148,7 @@ model Material {
   updatedAt      DateTime        @updatedAt
   files          MaterialFile[]
   requests       MaterialRequest[]
+  savedBy        SavedMaterial[]
   messages       Message[]
 
   @@index([status, isFree])
@@ -172,17 +177,54 @@ model MaterialRequest {
   @@unique([materialId, requesterId])
 }
 
+model WantRequest {
+  id            String         @id @default(cuid())
+  requesterId   String
+  requester     StudentProfile @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  title         String
+  subjectId     String
+  subject       Subject        @relation(fields: [subjectId], references: [id])
+  chapter       String?
+  academicLevel String
+  materialType  String
+  description   String
+  budget        Int?
+  contactPref   String?
+  status        String         @default("ACTIVE") // ACTIVE | FULFILLED | REMOVED
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  messages      Message[]
+
+  @@index([status, subjectId])
+}
+
+model SavedMaterial {
+  id         String         @id @default(cuid())
+  studentId  String
+  student    StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  materialId String
+  material   Material       @relation(fields: [materialId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+
+  @@unique([studentId, materialId])
+}
+
 model Message {
-  id               String         @id @default(cuid())
-  senderId         String
-  sender           StudentProfile @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  receiverId       String
-  receiver         StudentProfile @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
-  materialId       String?
-  material         Material?      @relation(fields: [materialId], references: [id], onDelete: SetNull)
-  body             String
-  readAt           DateTime?
-  createdAt        DateTime       @default(now())
+  id             String         @id @default(cuid())
+  senderId       String
+  sender         StudentProfile @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiverId     String
+  receiver       StudentProfile @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  materialId     String?
+  material       Material?      @relation(fields: [materialId], references: [id], onDelete: SetNull)
+  wantRequestId  String?
+  wantRequest    WantRequest?   @relation(fields: [wantRequestId], references: [id], onDelete: SetNull)
+  body           String
+  attachmentUrl  String?
+  attachmentName String?
+  attachmentMime String?
+  readAt         DateTime?
+  createdAt      DateTime       @default(now())
 
   @@index([senderId, receiverId, createdAt])
 }

@@ -15,13 +15,6 @@ export function SiteHeader() {
           </div>
         </Link>
         <div className="flex items-center gap-2">
-          <Link href="/pass-it" className="nav-link hidden sm:inline-flex items-center gap-1.5 font-bold text-[#1f5f4a]">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M12 6.5C9.8 5 6.5 4.6 3 5.2v13c3.5-.6 6.8-.2 9 1.3 2.2-1.5 5.5-1.9 9-1.3v-13c-3.5-.6-6.8-.2-9 1.3Z" />
-              <path d="M12 6.5v13" />
-            </svg>
-            Pass It
-          </Link>
           <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1">
             <button onClick={() => setLang("fr")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>FR</button>
             <button onClick={() => setLang("ar")} className={`px-3 py-1.5 text-sm font-semibold rounded-lg ${lang === "ar" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c]"}`}>AR</button>

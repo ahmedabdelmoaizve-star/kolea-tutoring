@@ -32,10 +32,26 @@ export default function StudentDashboard() {
   const [name, setName] = useState("");
   const [bookings, setBookings] = useState<any[]>([]);
   const [bookingMsg, setBookingMsg] = useState<string | null>(null);
+  const [passit, setPassit] = useState<{ myOffers: number; myRequests: number; unread: number; saved: number }>({ myOffers: 0, myRequests: 0, unread: 0, saved: 0 });
 
   async function loadBookings() {
     const r = await fetch("/api/bookings").then(r=>r.json()).catch(()=>({bookings:[]}));
     setBookings(r.bookings || []);
+  }
+
+  async function loadPassIt() {
+    const [mine, wants, notif, saved] = await Promise.all([
+      fetch("/api/passit/materials?mine=true").then(r=>r.json()).catch(()=>({materials:[]})),
+      fetch("/api/passit/wants?mine=true").then(r=>r.json()).catch(()=>({wants:[]})),
+      fetch("/api/passit/notifications").then(r=>r.json()).catch(()=>({unreadMessages:0})),
+      fetch("/api/passit/saved").then(r=>r.json()).catch(()=>({savedIds:[]})),
+    ]);
+    setPassit({
+      myOffers: (mine.materials || []).filter((m:any)=>m.status !== "REMOVED").length,
+      myRequests: (wants.wants || []).filter((w:any)=>w.status !== "REMOVED").length,
+      unread: notif.unreadMessages || 0,
+      saved: (saved.savedIds || []).length,
+    });
   }
 
   useEffect(() => {
@@ -45,6 +61,7 @@ export default function StudentDashboard() {
     }).catch(() => {});
     fetch("/api/subjects").then(r => r.json()).then(d => setSubjects(d.subjects || []));
     loadBookings();
+    loadPassIt();
   }, []);
 
   useEffect(() => {
@@ -102,6 +119,40 @@ export default function StudentDashboard() {
         </aside>
 
         <section className="lg:col-span-3 space-y-4 reveal reveal-delay-1">
+          <div className="card p-5 passit-dash-card">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> Pass It</span>
+                <h2 className="font-bold text-[#1f3e34] text-lg mt-2">Pass It — Student Marketplace</h2>
+                <p className="text-sm text-[#6a7d76] mt-1">Buy, sell, donate, and request study materials with other students.</p>
+              </div>
+              <Link href="/pass-it" className="btn btn-primary !py-2.5 !px-4 text-sm">Open Pass It</Link>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-4">
+              <Link href="/pass-it?tab=sell" className="passit-dash-stat">
+                <span className="passit-dash-stat-value">{passit.myOffers}</span>
+                <span className="passit-dash-stat-label">My Offers</span>
+              </Link>
+              <Link href="/pass-it?tab=requests" className="passit-dash-stat">
+                <span className="passit-dash-stat-value">{passit.myRequests}</span>
+                <span className="passit-dash-stat-label">My Requests</span>
+              </Link>
+              <Link href="/pass-it?tab=messages" className="passit-dash-stat">
+                <span className="passit-dash-stat-value">{passit.unread}</span>
+                <span className="passit-dash-stat-label">Unread Messages</span>
+              </Link>
+              <Link href="/pass-it?tab=buy" className="passit-dash-stat">
+                <span className="passit-dash-stat-value">{passit.saved}</span>
+                <span className="passit-dash-stat-label">Saved Offers</span>
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-4">
+              <Link href="/pass-it?tab=buy" className="btn btn-outline !py-2 !px-3 text-sm">Buy It</Link>
+              <Link href="/pass-it?tab=publish-sell" className="btn btn-outline !py-2 !px-3 text-sm">Sell It</Link>
+              <Link href="/pass-it?tab=publish-give" className="btn btn-outline !py-2 !px-3 text-sm">Give It</Link>
+              <Link href="/pass-it?tab=requests" className="btn btn-ghost text-sm">Student Requests</Link>
+            </div>
+          </div>
           <div className="card p-5">
             <div className="flex items-center justify-between gap-3 mb-3">
               <h2 className="font-bold text-[#1f3e34] text-lg">{t("myBookings")}</h2>
