@@ -1794,3 +1794,37 @@ a.passit-file-chip:hover { background: #dff1e7; }
     transition: none !important;
   }
 }
+
+/* Login 3D cube background */
+.auth-side { position: relative; }
+.login-cube-wrap {
+  position: absolute;
+  inset: -40px -40px -20px -40px;
+  z-index: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-cube {
+  width: min(520px, 100%);
+  height: min(520px, 70vw);
+  opacity: 0.95;
+  filter: drop-shadow(0 18px 50px rgba(46, 139, 99, 0.20));
+}
+.auth-side .auth-card,
+.auth-side .auth-side-note {
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 1060px) {
+  .login-cube-wrap { inset: -10px -10px -10px -10px; }
+  .login-cube { width: min(420px, 90vw); height: min(420px, 90vw); opacity: 0.75; }
+}
+@media (max-width: 700px) {
+  .login-cube-wrap { inset: -10px 0 0 0; align-items: flex-start; }
+  .login-cube { width: min(320px, 86vw); height: min(320px, 86vw); opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-cube { filter: drop-shadow(0 12px 30px rgba(46, 139, 99, 0.16)); }
+}

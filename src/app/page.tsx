@@ -1,11 +1,14 @@
 "use client";
 
 import { Suspense } from "react";
+import dynamic from "next/dynamic";
 import { SiteHeader } from "@/components/SiteHeader";
 import { AuthPanel } from "@/components/AuthPanel";
 import { AuthAtmosphere } from "@/components/AuthAtmosphere";
 import { AuthHeroVisual } from "@/components/AuthHeroVisual";
 import { useI18n } from "@/lib/i18n";
+
+const LoginCube = dynamic(() => import("@/components/LoginCube").then((m) => m.LoginCube), { ssr: false });
 
 export default function Home() {
   const { t } = useI18n();
@@ -99,6 +102,9 @@ export default function Home() {
           </section>
 
           <section className="auth-side reveal reveal-delay-2">
+            <div className="login-cube-wrap" aria-hidden="true">
+              <LoginCube />
+            </div>
             <Suspense fallback={<div className="auth-card auth-card--panel" />}>
               <AuthPanel />
             </Suspense>
