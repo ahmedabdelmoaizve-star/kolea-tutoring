@@ -244,30 +244,23 @@ export function PassItExperience() {
     void partner;
     setReady(true);
     fetch("/api/subjects").then((r) => r.json()).then((d) => setSubjects(d.subjects || [])).catch(() => {});
-    fetch("/api/auth/me", { cache: "no-store", credentials: "include" })
+    fetch("/api/auth/me", { cache: "no-store", credentials: "same-origin" })
       .then(async (r) => {
         const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d?.user) {
-          const next = encodeURIComponent(window.location.pathname + window.location.search);
-          router.replace(`/?next=${next}&auth=1`);
-          return;
-        }
-        const role = d.user?.role;
-        const sid = d.user?.studentProfile?.id || null;
-        if (role !== "STUDENT" || !sid) {
-          router.replace("/dashboard/student");
-          return;
-        }
-        setStudentId(sid);
-        loadSaved();
-        if (partner) {
-          setSection("messages");
-          loadThread(partner);
+        if (!r.ok) return; // middleware/API enforce access; avoid false logout redirects
+        const role = d?.user?.role;
+        const sid = d?.user?.studentProfile?.id || null;
+        if (role === "STUDENT" && sid) {
+          setStudentId(sid);
+          loadSaved();
+          if (partner) {
+            setSection("messages");
+            loadThread(partner);
+          }
         }
       })
       .catch(() => {
-        // Don't force a false "logout" on transient network errors.
-        // Middleware/API protection remains enforced.
+        // Never redirect from here: middleware is the source of truth.
       });
     loadMaterials();
     loadMine();
