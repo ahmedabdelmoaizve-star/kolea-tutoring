@@ -6,7 +6,7 @@ type Props = { onDone: () => void };
 
 /**
  * Synthesized book-opening sound (no external assets).
- * A single cover-lift + soft settle, synchronized with the cover animation.
+ * Cover lift + soft paper texture + warm "discovery" chord swell.
  */
 function createBookSound() {
   const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -19,63 +19,43 @@ function createBookSound() {
   const play = () => {
     const t0 = ctx.currentTime + 0.05;
 
-    // Cover lift: low soft thump + paper friction.
-    const noiseDur = 0.42;
+    // Soft paper/cover rustle as the book opens.
+    const noiseDur = 0.55;
     const buffer = ctx.createBuffer(1, Math.floor(ctx.sampleRate * noiseDur), ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
       const t = i / data.length;
-      const env = Math.pow(Math.sin(t * Math.PI), 0.75);
-      data[i] = (Math.random() * 2 - 1) * env;
+      const env = Math.sin(t * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env * 0.22;
     }
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const filter = ctx.createBiquadFilter();
     filter.type = "bandpass";
-    filter.frequency.setValueAtTime(520, t0);
-    filter.frequency.exponentialRampToValueAtTime(180, t0 + noiseDur);
-    filter.Q.value = 0.7;
+    filter.frequency.setValueAtTime(1400, t0);
+    filter.frequency.exponentialRampToValueAtTime(420, t0 + noiseDur);
+    filter.Q.value = 0.8;
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(0.16, t0 + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.12);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + noiseDur);
     src.connect(filter).connect(g).connect(master);
     src.start(t0);
     src.stop(t0 + noiseDur + 0.02);
 
-    // Soft body thump.
-    const osc = ctx.createOscillator();
-    const og = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(120, t0);
-    osc.frequency.exponentialRampToValueAtTime(70, t0 + 0.22);
-    og.gain.setValueAtTime(0.0001, t0);
-    og.gain.exponentialRampToValueAtTime(0.035, t0 + 0.03);
-    og.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.28);
-    osc.connect(og).connect(master);
-    osc.start(t0);
-    osc.stop(t0 + 0.3);
-
-    // Final settle when fully open.
-    const end = t0 + 1.35;
-    const endBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.22), ctx.sampleRate);
-    const endData = endBuf.getChannelData(0);
-    for (let i = 0; i < endData.length; i++) {
-      const t = i / endData.length;
-      endData[i] = (Math.random() * 2 - 1) * Math.sin(t * Math.PI) * 0.35;
-    }
-    const endSrc = ctx.createBufferSource();
-    endSrc.buffer = endBuf;
-    const endFilter = ctx.createBiquadFilter();
-    endFilter.type = "lowpass";
-    endFilter.frequency.value = 700;
-    const endGain = ctx.createGain();
-    endGain.gain.setValueAtTime(0.0001, end);
-    endGain.gain.exponentialRampToValueAtTime(0.07, end + 0.02);
-    endGain.gain.exponentialRampToValueAtTime(0.0001, end + 0.22);
-    endSrc.connect(endFilter).connect(endGain).connect(master);
-    endSrc.start(end);
-    endSrc.stop(end + 0.24);
+    // Warm cinematic "discovery" chord as the book reveals.
+    [196, 293.66, 392].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t0 + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.03 / (idx + 1), t0 + 0.95);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.8);
+      osc.connect(gain).connect(master);
+      osc.start(t0 + 0.12);
+      osc.stop(t0 + 2.9);
+    });
   };
 
   return {
