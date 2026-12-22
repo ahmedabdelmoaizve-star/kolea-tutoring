@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useI18n } from "@/lib/i18n";
+import { AuthField } from "@/components/AuthField";
 
 export function AuthPanel() {
   const { t } = useI18n();
@@ -39,81 +40,151 @@ export function AuthPanel() {
     }
   }
 
+  function switchMode(next: "login" | "register") {
+    setError(null);
+    setMode(next);
+  }
+
   return (
-    <div id="auth" className="card p-6 sm:p-8 fade-in">
-      <div className="flex gap-2 mb-6 bg-[#f2f7f5] p-1 rounded-xl">
+    <div id="auth" className="auth-card auth-card--panel">
+      <div className="auth-card-sheen" aria-hidden="true" />
+      <div className="auth-switch" role="tablist" aria-label={t("login")}>
+        <span className={`auth-switch-thumb ${mode === "register" ? "is-right" : ""}`} aria-hidden="true" />
         <button
-          onClick={() => setMode("login")}
-          className={`flex-1 py-2.5 rounded-lg font-semibold text-sm ${mode === "login" ? "bg-white text-[#1f5f4a] shadow-sm" : "text-[#60736d]"}`}
+          type="button"
+          role="tab"
+          aria-selected={mode === "login"}
+          onClick={() => switchMode("login")}
+          className={`auth-switch-btn ${mode === "login" ? "is-active" : ""}`}
         >
           {t("login")}
         </button>
         <button
-          onClick={() => setMode("register")}
-          className={`flex-1 py-2.5 rounded-lg font-semibold text-sm ${mode === "register" ? "bg-white text-[#1f5f4a] shadow-sm" : "text-[#60736d]"}`}
+          type="button"
+          role="tab"
+          aria-selected={mode === "register"}
+          onClick={() => switchMode("register")}
+          className={`auth-switch-btn ${mode === "register" ? "is-active" : ""}`}
         >
           {t("register")}
         </button>
       </div>
 
       {mode === "login" ? (
-        <form onSubmit={onLogin} className="space-y-4">
-          <div>
-            <h2 className="text-2xl font-extrabold text-[#183c30]">{t("welcomeBack")}</h2>
-            <p className="text-sm text-[#64766f] mt-1">{t("loginSubtitle")}</p>
+        <form key="login" onSubmit={onLogin} className="auth-panel-enter auth-form">
+          <div className="auth-panel-head">
+            <span className="auth-kicker">
+              <span className="auth-kicker-dot" />
+              {t("brand")}
+            </span>
+            <h2 className="auth-title">{t("welcomeBack")}</h2>
+            <p className="auth-subtitle">{t("loginSubtitle")}</p>
           </div>
-          {error && <div className="alert alert-error">{error}</div>}
-          <div>
-            <label className="label">{t("email")}</label>
-            <input className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+
+          {error && <div className="alert alert-error auth-alert">{error}</div>}
+
+          <div className="auth-stack">
+            <AuthField label={t("email")} icon="mail">
+              <input
+                className="input auth-input"
+                type="email"
+                dir="ltr"
+                placeholder=" "
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </AuthField>
+            <AuthField label={t("password")} icon="lock">
+              <input
+                className="input auth-input"
+                type="password"
+                dir="ltr"
+                placeholder=" "
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </AuthField>
           </div>
-          <div>
-            <label className="label">{t("password")}</label>
-            <input className="input" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-          </div>
-          <div className="flex items-center justify-between gap-3 text-sm">
-            <label className="flex items-center gap-2 text-[#556763]">
+
+          <div className="auth-row text-sm">
+            <label className="flex items-center gap-2 text-[#556763] cursor-pointer">
               <input type="checkbox" className="accent-[#1f5f4a]" />
               <span>{t("remember")}</span>
             </label>
             <span className="text-[#6a7d76]">{t("forgot")}</span>
           </div>
-          <button type="submit" className="btn btn-primary w-full" disabled={loading}>
-            {loading ? t("loggingIn") : t("loginBtn")}
+
+          <button type="submit" className="btn btn-primary auth-submit" disabled={loading}>
+            <span>{loading ? t("loggingIn") : t("loginBtn")}</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
           </button>
-          <p className="text-sm text-center text-[#64766f]">
+
+          <p className="auth-foot text-sm text-center">
             {t("noAccount")}{" "}
-            <button type="button" onClick={() => setMode("register")} className="text-[#1f5f4a] font-semibold hover:underline">
+            <button type="button" onClick={() => switchMode("register")} className="auth-link">
               {t("createAccount")}
             </button>
           </p>
         </form>
       ) : (
-        <div className="space-y-5">
-          <div>
-            <h2 className="text-2xl font-extrabold text-[#183c30]">{t("createAccount")}</h2>
-            <p className="text-sm text-[#64766f] mt-1">{t("fillInfo")}</p>
+        <div key="register" className="auth-panel-enter auth-form">
+          <div className="auth-panel-head">
+            <span className="auth-kicker">
+              <span className="auth-kicker-dot" />
+              {t("brand")}
+            </span>
+            <h2 className="auth-title">{t("createAccount")}</h2>
+            <p className="auth-subtitle">{t("fillInfo")}</p>
           </div>
-          <p className="text-sm font-semibold text-[#355149]">{t("iAm")} :</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <a href="/register/teacher" className="card p-5 hover:border-[#8fb9a7] hover:shadow-md transition block">
-              <div className="h-11 w-11 rounded-xl bg-[#e8f3ee] text-[#1f5f4a] flex items-center justify-center mb-3">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Z"/><path d="M4 20a8 8 0 0 1 16 0"/><path d="M17 8h4m-2-2v4"/></svg>
-              </div>
-              <div className="font-bold text-[#1f3e34]">{t("teacher")}</div>
-              <p className="text-sm text-[#64766f] mt-1">{t("teacherDesc")}</p>
+
+          <p className="auth-section-label">{t("iAm")}</p>
+          <div className="auth-role-grid">
+            <a href="/register/teacher" className="auth-role-card">
+              <span className="auth-role-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 20a8 8 0 0 1 16 0" />
+                  <path d="M17 8h4m-2-2v4" />
+                </svg>
+              </span>
+              <span className="auth-role-body">
+                <span className="auth-role-title">{t("teacher")}</span>
+                <span className="auth-role-desc">{t("teacherDesc")}</span>
+              </span>
+              <span className="auth-role-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
             </a>
-            <a href="/register/student" className="card p-5 hover:border-[#8fb9a7] hover:shadow-md transition block">
-              <div className="h-11 w-11 rounded-xl bg-[#e8f3ee] text-[#1f5f4a] flex items-center justify-center mb-3">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M3 7l9-4 9 4-9 4-9-4Z"/><path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5"/></svg>
-              </div>
-              <div className="font-bold text-[#1f3e34]">{t("student")}</div>
-              <p className="text-sm text-[#64766f] mt-1">{t("studentDesc")}</p>
+            <a href="/register/student" className="auth-role-card">
+              <span className="auth-role-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                  <path d="M3 7l9-4 9 4-9 4-9-4Z" />
+                  <path d="M7 10v5c0 1.7 2.2 3 5 3s5-1.3 5-3v-5" />
+                </svg>
+              </span>
+              <span className="auth-role-body">
+                <span className="auth-role-title">{t("student")}</span>
+                <span className="auth-role-desc">{t("studentDesc")}</span>
+              </span>
+              <span className="auth-role-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </span>
             </a>
           </div>
-          <p className="text-sm text-center text-[#64766f]">
+
+          <p className="auth-foot text-sm text-center">
             {t("haveAccount")}{" "}
-            <button type="button" onClick={() => setMode("login")} className="text-[#1f5f4a] font-semibold hover:underline">
+            <button type="button" onClick={() => switchMode("login")} className="auth-link">
               {t("login")}
             </button>
           </p>
