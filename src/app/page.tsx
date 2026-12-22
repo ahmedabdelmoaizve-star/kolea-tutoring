@@ -68,6 +68,8 @@ export default function Home() {
               <h1 className="auth-headline reveal reveal-delay-2">{t("tagline")}</h1>
               <p className="auth-lead reveal reveal-delay-3">{t("heroDesc")}</p>
 
+              <AuthHeroVisual />
+
               <div className="auth-features reveal reveal-delay-4">
                 {features.map((f) => (
                   <div key={f.title} className="auth-feature">
@@ -95,8 +97,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-
-            <AuthHeroVisual />
           </section>
 
           <section className="auth-side reveal reveal-delay-2">
