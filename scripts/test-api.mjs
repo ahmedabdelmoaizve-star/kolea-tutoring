@@ -41,7 +41,7 @@ async function main() {
   fd.append("lastName", "Student");
   fd.append("dateOfBirth", "2003-05-12");
   fd.append("institution", "École Nationale Supérieure de Management (ENSM)");
-  fd.append("academicYear", "L2");
+  fd.append("academicYear", "2 PREPA");
   fd.append("email", `stu${stamp}@test.dz`);
   fd.append("password", "Password123");
   r = await request("/api/auth/register", { method: "POST", body: fd });
@@ -61,7 +61,7 @@ async function main() {
   fd.append("lastName", "Teacher");
   fd.append("dateOfBirth", "1998-03-10");
   fd.append("institution", "École Nationale Supérieure de Management (ENSM)");
-  fd.append("academicYear", "M1");
+  fd.append("academicYear", "1 MASTER");
   fd.append("email", `tea${stamp}@test.dz`);
   fd.append("password", "Password123");
   fd.append("subjects", analyse.id);

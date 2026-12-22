@@ -16,15 +16,10 @@ export const SUBJECTS = [
 ] as const;
 
 export const ACADEMIC_YEARS = [
-  "L1",
-  "L2",
-  "L3",
-  "M1",
-  "M2",
-  "Ingénieur 1",
-  "Ingénieur 2",
-  "Ingénieur 3",
-  "Ingénieur 4",
-  "Ingénieur 5",
-  "Doctorat",
+  "1 PREPA",
+  "2 PREPA",
+  "TRONC COMMUN",
+  "1 MASTER",
+  "2 MASTER",
+  "DOCTORAT",
 ] as const;
