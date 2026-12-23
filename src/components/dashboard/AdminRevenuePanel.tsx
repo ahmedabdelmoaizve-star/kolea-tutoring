@@ -31,8 +31,9 @@ export function AdminRevenuePanel() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("lessonRevenue")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{data.lessons.totalRevenue} DZD</p><p className="text-xs text-[#6a7d76]">{t("commission")}: {data.lessons.totalCommission} DZD</p></div>
         <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("passitRevenue")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{data.passit.totalRevenue} DZD</p><p className="text-xs text-[#6a7d76]">{t("commission")}: {data.passit.totalCommission} DZD</p></div>
-        <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("totalCommission")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{(data.lessons.totalCommission||0)+(data.passit.totalCommission||0)} DZD</p><p className="text-xs text-[#6a7d76]">{t("totalRevenue")}: {(data.lessons.totalRevenue||0)+(data.passit.totalRevenue||0)} DZD</p></div>
-        <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("pendingPayments")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{(data.lessons.pendingCount||0)+(data.passit.pendingCount||0)}</p><p className="text-xs text-[#6a7d76]">{t("lessons")}: {data.lessons.pendingCount} • Pass It: {data.passit.pendingCount}</p></div>
+        <div className="card p-5"><p className="text-xs text-[#6a7d76]">Build It</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{data.buildit?.totalRevenue||0} DZD</p><p className="text-xs text-[#6a7d76]">{t("commission")}: {data.buildit?.totalCommission||0} DZD</p></div>
+        <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("totalCommission")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{(data.lessons.totalCommission||0)+(data.passit.totalCommission||0)+(data.buildit?.totalCommission||0)} DZD</p><p className="text-xs text-[#6a7d76]">{t("totalRevenue")}: {(data.lessons.totalRevenue||0)+(data.passit.totalRevenue||0)+(data.buildit?.totalRevenue||0)} DZD</p></div>
+        <div className="card p-5"><p className="text-xs text-[#6a7d76]">{t("pendingPayments")}</p><p className="text-2xl font-extrabold text-[#1f5f4a]">{(data.lessons.pendingCount||0)+(data.passit.pendingCount||0)+(data.buildit?.pendingCount||0)}</p><p className="text-xs text-[#6a7d76]">{t("lessons")}: {data.lessons.pendingCount} • Pass It: {data.passit.pendingCount} • Build It: {data.buildit?.pendingCount||0}</p></div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -80,8 +81,10 @@ export function AdminRevenuePanel() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div><label className="label">{t("lessons")} {t("commissionPercent")}</label><input className="input" type="number" min="0" max="100" value={settings.lessonCommissionPercent} onChange={e=>setSettings({...settings, lessonCommissionPercent:Number(e.target.value)})} /></div>
             <div><label className="label">Pass It {t("commissionPercent")}</label><input className="input" type="number" min="0" max="100" value={settings.passitCommissionPercent} onChange={e=>setSettings({...settings, passitCommissionPercent:Number(e.target.value)})} /></div>
+            <div><label className="label">Build It {t("commissionPercent")}</label><input className="input" type="number" min="0" max="100" value={settings.builditCommissionPercent ?? 20} onChange={e=>setSettings({...settings, builditCommissionPercent:Number(e.target.value)})} /></div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!settings.lessonsMonetizationEnabled} onChange={e=>setSettings({...settings, lessonsMonetizationEnabled:e.target.checked})} />{t("enableLessonsMonetization")}</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!settings.passitMonetizationEnabled} onChange={e=>setSettings({...settings, passitMonetizationEnabled:e.target.checked})} />{t("enablePassitMonetization")}</label>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={settings.builditMonetizationEnabled !== false} onChange={e=>setSettings({...settings, builditMonetizationEnabled:e.target.checked})} />Build It monetization</label>
           </div>
         )}
         {msg && <p className="text-sm text-[#1f5f4a] mt-3">{msg}</p>}

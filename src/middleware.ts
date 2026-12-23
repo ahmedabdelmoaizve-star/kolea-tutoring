@@ -61,10 +61,21 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // Build It studio requires login.
+  if (pathname === "/buildit/studio" || pathname.startsWith("/buildit/studio/")) {
+    if (!session) {
+      const url = new URL("/", req.url);
+      url.searchParams.set("auth", "1");
+      const next = safeNextPath(pathname + (req.nextUrl.search || ""));
+      if (next) url.searchParams.set("next", next);
+      return NextResponse.redirect(url);
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/pass-it", "/pass-it/:path*"],
+  matcher: ["/dashboard/:path*", "/pass-it", "/pass-it/:path*", "/buildit/studio/:path*", "/buildit/studio"],
 };
 

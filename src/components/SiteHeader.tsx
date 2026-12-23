@@ -41,6 +41,7 @@ export function SiteHeader() {
           </div>
         </Link>
         <div className="flex items-center gap-2">
+          <Link href="/buildit" className="hidden sm:inline-flex text-sm font-semibold text-[#3f6558] hover:text-[#1f5f4a] px-2">Build It</Link>
           <div className="flex items-center rounded-xl border border-[#d7e5df] bg-white p-1" aria-label={t("language")}>
             <button onClick={() => setLang("fr")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "fr" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>FR</button>
             <button onClick={() => setLang("en")} className={`px-2.5 py-1.5 text-sm font-semibold rounded-lg ${lang === "en" ? "bg-[#e8f3ee] text-[#1f5f4a]" : "text-[#5f726c] hover:text-[#1f5f4a]"}`}>EN</button>

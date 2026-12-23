@@ -17,6 +17,10 @@ model User {
   updatedAt      DateTime        @updatedAt
   studentProfile StudentProfile?
   teacherProfile TeacherProfile?
+  creatorProfile CreatorProfile?
+  coursePosts    CoursePost[]
+  courseComments CourseComment[]
+  notifications  Notification[]
 }
 
 model StudentProfile {
@@ -40,6 +44,10 @@ model StudentProfile {
   receivedMessages Message[]      @relation("ReceivedMessages")
   purchases        MarketplaceTransaction[] @relation("BuyerTransactions")
   sales            MarketplaceTransaction[] @relation("SellerTransactions")
+  enrollments      Enrollment[]
+  lessonProgress   LessonProgress[]
+  courseReviews    CourseReview[]
+  buildItPurchases BuildItTransaction[]
 }
 
 model TeacherProfile {
@@ -333,4 +341,189 @@ model PlatformSetting {
   value     String
   updatedAt DateTime @updatedAt
   createdAt DateTime @default(now())
+}
+
+
+model CreatorProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  displayName String
+  bio         String?
+  skills      String?
+  expertise   String?
+  photoUrl    String?
+  coverUrl    String?
+  isVerified  Boolean  @default(false)
+  status      String   @default("ACTIVE") // ACTIVE | SUSPENDED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  courses     Course[]
+  transactions BuildItTransaction[]
+}
+
+model Course {
+  id             String        @id @default(cuid())
+  creatorId      String
+  creator        CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  title          String
+  description    String
+  category       String
+  level          String        @default("BEGINNER") // BEGINNER | INTERMEDIATE | ADVANCED
+  language       String        @default("fr")
+  thumbnailUrl   String?
+  coverUrl       String?
+  priceDa        Int           @default(0)
+  isFree         Boolean       @default(false)
+  status         String        @default("DRAFT") // DRAFT | PUBLISHED | SUSPENDED
+  learningGoals  String?
+  targetAudience String?
+  requirements   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  modules        CourseModule[]
+  enrollments    Enrollment[]
+  posts          CoursePost[]
+  reviews        CourseReview[]
+  transactions   BuildItTransaction[]
+
+  @@index([status, category])
+}
+
+model CourseModule {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  title     String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  lessons   Lesson[]
+}
+
+model Lesson {
+  id          String        @id @default(cuid())
+  moduleId    String
+  module      CourseModule  @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  content     String?
+  videoUrl    String?
+  order       Int           @default(0)
+  isPreview   Boolean       @default(false)
+  durationMin Int?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  resources   LessonResource[]
+  progress    LessonProgress[]
+}
+
+model LessonResource {
+  id        String   @id @default(cuid())
+  lessonId  String
+  lesson    Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  name      String
+  url       String
+  mimeType  String?
+  createdAt DateTime @default(now())
+}
+
+model Enrollment {
+  id          String   @id @default(cuid())
+  courseId    String
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status      String   @default("ACTIVE") // ACTIVE | PENDING_PAYMENT | CANCELLED
+  progressPct Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  completedAt DateTime?
+
+  @@unique([courseId, studentId])
+  @@index([studentId, createdAt])
+}
+
+model LessonProgress {
+  id          String   @id @default(cuid())
+  lessonId    String
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  completedAt DateTime @default(now())
+
+  @@unique([lessonId, studentId])
+}
+
+model CoursePost {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title     String?
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  comments  CourseComment[]
+}
+
+model CourseComment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      CoursePost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+}
+
+model CourseReview {
+  id        String   @id @default(cuid())
+  courseId  String
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId String
+  student   StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  @@unique([courseId, studentId])
+}
+
+model BuildItTransaction {
+  id                String   @id @default(cuid())
+  courseId          String
+  course            Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  studentId         String
+  student           StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  creatorId         String
+  creator           CreatorProfile @relation(fields: [creatorId], references: [id], onDelete: Cascade)
+  amountDa          Int
+  commissionRate    Float
+  commissionDa      Int
+  creatorNetDa      Int
+  status            String   @default("PENDING") // PENDING | AWAITING_PAYMENT | PAYMENT_CONFIRMED | COMPLETED | CANCELLED | REFUNDED
+  paymentMethod     String   @default("MANUAL")
+  paymentStatus     String   @default("UNPAID")
+  commissionRecorded Boolean @default(false)
+  completedAt       DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([studentId, createdAt])
+  @@index([creatorId, createdAt])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String
+  title     String
+  body      String?
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
 }

@@ -13,7 +13,7 @@ export async function GET() {
 
   const settings = await getCommissionSettings();
 
-  const [lessonAgg, lessonCompleted, lessonPending, passitAgg, passitCompleted, passitPending, recentLessons, recentPassit] = await Promise.all([
+  const [lessonAgg, lessonCompleted, lessonPending, passitAgg, passitCompleted, passitPending, recentLessons, recentPassit, builditAgg, builditCompleted, builditPending] = await Promise.all([
     prisma.booking.aggregate({
       where: { status: "COMPLETED", commissionRecorded: true },
       _sum: { priceDa: true, commissionDa: true, teacherEarningsDa: true },
@@ -40,6 +40,9 @@ export async function GET() {
       orderBy: { completedAt: "desc" },
       take: 500,
     }),
+    prisma.buildItTransaction.aggregate({ where: { status: "COMPLETED", commissionRecorded: true }, _sum: { amountDa: true, commissionDa: true, creatorNetDa: true }, _count: { _all: true } }),
+    prisma.buildItTransaction.count({ where: { status: "COMPLETED" } }),
+    prisma.buildItTransaction.count({ where: { status: { in: ["PENDING","AWAITING_PAYMENT","PAYMENT_CONFIRMED"] } } }),
   ]);
 
   const byMonth: Record<string, { month: string; lessons: number; passit: number; lessonCommission: number; passitCommission: number }> = {};
@@ -74,6 +77,14 @@ export async function GET() {
       totalCommission: passitAgg._sum.commissionDa || 0,
       sellerEarnings: passitAgg._sum.sellerNetDa || 0,
       completedRecorded: passitAgg._count._all || 0,
+    },
+    buildit: {
+      completedCount: builditCompleted,
+      pendingCount: builditPending,
+      totalRevenue: builditAgg._sum.amountDa || 0,
+      totalCommission: builditAgg._sum.commissionDa || 0,
+      creatorEarnings: builditAgg._sum.creatorNetDa || 0,
+      completedRecorded: builditAgg._count._all || 0,
     },
     monthly,
   });
