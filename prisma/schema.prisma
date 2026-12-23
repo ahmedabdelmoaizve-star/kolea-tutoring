@@ -21,6 +21,8 @@ model User {
   coursePosts    CoursePost[]
   courseComments CourseComment[]
   notifications  Notification[]
+  teacherPostComments TeacherPostComment[]
+  teacherPostReactions TeacherPostReaction[]
 }
 
 model StudentProfile {
@@ -74,6 +76,7 @@ model TeacherProfile {
   bookings       Booking[]
   tutoringProfile TutoringProfile?
   liveLessons     LiveLesson[]
+  posts           TeacherPost[]
 }
 
 model Subject {
@@ -555,6 +558,7 @@ model LiveLesson {
 
   @@index([teacherId, scheduledAt])
   @@index([status, scheduledAt])
+  post            TeacherPost?
 }
 
 model LiveLessonBooking {
@@ -579,4 +583,54 @@ model LiveLessonBooking {
   @@unique([lessonId, studentId])
   @@index([studentId, createdAt])
   @@index([lessonId, status])
+}
+
+
+model TeacherPost {
+  id          String   @id @default(cuid())
+  teacherId   String
+  teacher     TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  type        String   @default("POST") // POST | QUESTION | ANNOUNCEMENT | LESSON
+  title       String?
+  content     String
+  imageUrl    String?
+  fileUrl     String?
+  fileName    String?
+  isPinned    Boolean  @default(false)
+  liveLessonId String? @unique
+  liveLesson  LiveLesson? @relation(fields: [liveLessonId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  comments    TeacherPostComment[]
+  reactions   TeacherPostReaction[]
+
+  @@index([teacherId, createdAt])
+}
+
+model TeacherPostComment {
+  id        String   @id @default(cuid())
+  postId    String
+  post      TeacherPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parentId  String?
+  parent    TeacherPostComment? @relation("TeacherPostCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   TeacherPostComment[] @relation("TeacherPostCommentReplies")
+  body      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId, createdAt])
+}
+
+model TeacherPostReaction {
+  id        String   @id @default(cuid())
+  postId    String
+  post      TeacherPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   @default("LIKE")
+  createdAt DateTime @default(now())
+
+  @@unique([postId, userId])
 }

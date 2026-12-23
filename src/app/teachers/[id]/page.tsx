@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useI18n } from "@/lib/i18n";
+import { FeedPage } from "@/components/feed/FeedPage";
 
 type Teacher = {
   id: string;
@@ -186,6 +187,10 @@ export default function TeacherProfilePage({ params }: { params: Promise<{ id: s
             </section>
           </div>
         )}
+        <section className="card p-6 mt-6">
+          <h2 className="text-xl font-bold text-[#1f3e34] mb-4">Teacher Posts</h2>
+          <FeedPage teacherId={id} />
+        </section>
       </main>
     </div>
   );

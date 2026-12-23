@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS, ACADEMIC_YEARS } from "@/lib/constants";
 import { TeacherLessonsPanel } from "@/components/dashboard/TeacherLessonsPanel";
 import { TeacherLiveLessonsPanel } from "@/components/dashboard/TeacherLiveLessonsPanel";
+import { TeacherPostsPanel } from "@/components/dashboard/TeacherPostsPanel";
 
 type Profile = {
   id: string;
@@ -45,7 +46,7 @@ export default function TeacherDashboard() {
   const [ads, setAds] = useState<Ad[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [me, setMe] = useState<any>(null);
-  const [tab, setTab] = useState<"profile" | "ads" | "publish" | "bookings" | "lessons" | "live">("profile");
+  const [tab, setTab] = useState<"profile" | "ads" | "publish" | "bookings" | "lessons" | "live" | "posts">("profile");
   const [profileForm, setProfileForm] = useState<any>({ socials: [] });
   const [adForm, setAdForm] = useState<any>({ isActive: true });
   const [editingAd, setEditingAd] = useState<string | null>(null);
@@ -193,6 +194,7 @@ export default function TeacherDashboard() {
         <button className={`btn ${tab === "bookings" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("bookings")}>{t("myBookings")} ({bookings.length})</button>
         <button className={`btn ${tab === "lessons" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("lessons")}>{t("myLessons")}</button>
         <button className={`btn ${tab === "live" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("live")}>My Live Lessons</button>
+        <button className={`btn ${tab === "posts" ? "btn-primary" : "btn-outline"}`} onClick={() => setTab("posts")}>My Posts</button>
       </div>
 
       {tab === "profile" && (

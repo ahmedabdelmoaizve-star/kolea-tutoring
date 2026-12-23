@@ -43,9 +43,9 @@ export function DashboardShell({
 
   const dashLabel = firstName ? `${t("dashboard")} | ${firstName}` : t("dashboard");
   const nav = role === "STUDENT"
-    ? [{ href: "/dashboard/student", label: dashLabel }, { href: "/pass-it", label: "Pass It" }, { href: "/buildit", label: "Build It" }]
+    ? [{ href: "/dashboard/student", label: dashLabel }, { href: "/pass-it", label: "Pass It" }, { href: "/buildit", label: "Build It" }, { href: "/feed", label: "Posts" }]
     : role === "TEACHER"
-    ? [{ href: "/dashboard/teacher", label: dashLabel }]
+    ? [{ href: "/dashboard/teacher", label: dashLabel }, { href: "/feed", label: "Posts" }]
     : [{ href: "/dashboard/admin", label: dashLabel }];
 
   return (
