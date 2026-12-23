@@ -7,6 +7,7 @@ import { DashboardShell } from "@/components/DashboardShell";
 import { useI18n } from "@/lib/i18n";
 import { INSTITUTIONS } from "@/lib/constants";
 import { StudentTransactionsPanel } from "@/components/dashboard/StudentTransactionsPanel";
+import { StudentLiveLessonsPanel } from "@/components/dashboard/StudentLiveLessonsPanel";
 
 type Subject = { id: string; slug: string; nameFr: string; nameAr: string };
 type Teacher = {
@@ -166,6 +167,8 @@ export default function StudentDashboard() {
               <Link href="/pass-it?tab=requests" className="btn btn-ghost text-sm">Student Requests</Link>
             </div>
           </div>
+
+          <StudentLiveLessonsPanel />
 
           <div className="card p-5 buildit-dash-card">
             <div className="flex flex-wrap items-start justify-between gap-4">

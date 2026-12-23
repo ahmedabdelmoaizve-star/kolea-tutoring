@@ -48,6 +48,7 @@ model StudentProfile {
   lessonProgress   LessonProgress[]
   courseReviews    CourseReview[]
   buildItPurchases BuildItTransaction[]
+  liveLessonBookings LiveLessonBooking[]
 }
 
 model TeacherProfile {
@@ -72,6 +73,7 @@ model TeacherProfile {
   socialAccounts SocialAccount[]
   bookings       Booking[]
   tutoringProfile TutoringProfile?
+  liveLessons     LiveLesson[]
 }
 
 model Subject {
@@ -86,6 +88,7 @@ model Subject {
   bookings        Booking[]
   materials       Material[]
   wantRequests    WantRequest[]
+  liveLessons     LiveLesson[]
 }
 
 model TeacherSubject {
@@ -526,4 +529,54 @@ model Notification {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+model LiveLesson {
+  id              String   @id @default(cuid())
+  teacherId       String
+  teacher         TeacherProfile @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  subjectId       String?
+  subject         Subject? @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  title           String
+  description     String
+  moduleName      String?
+  academicLevel   String?
+  scheduledAt     DateTime
+  durationMinutes Int      @default(60)
+  priceDa         Int      @default(0)
+  maxSeats        Int?
+  meetLink        String?
+  coverUrl        String?
+  bookingDeadline DateTime?
+  status          String   @default("DRAFT") // DRAFT|PUBLISHED|CANCELLED|COMPLETED
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  bookings        LiveLessonBooking[]
+
+  @@index([teacherId, scheduledAt])
+  @@index([status, scheduledAt])
+}
+
+model LiveLessonBooking {
+  id                String   @id @default(cuid())
+  lessonId          String
+  lesson            LiveLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  studentId         String
+  student           StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  status            String   @default("PENDING_PAYMENT") // PENDING_PAYMENT|PAID|APPROVED|REJECTED|CANCELLED
+  paymentStatus     String   @default("UNPAID") // UNPAID|AWAITING_CONFIRMATION|CONFIRMED
+  paymentMethod     String   @default("MANUAL")
+  amountDa          Int      @default(0)
+  commissionRate    Float?
+  commissionDa      Int?
+  teacherNetDa      Int?
+  commissionRecorded Boolean @default(false)
+  approvedAt        DateTime?
+  paidAt            DateTime?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([lessonId, studentId])
+  @@index([studentId, createdAt])
+  @@index([lessonId, status])
 }
