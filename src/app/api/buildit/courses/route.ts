@@ -3,12 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });
   const { searchParams } = new URL(req.url);
   const q = (searchParams.get("q") || "").trim();
   const category = (searchParams.get("category") || "").trim();
   const level = (searchParams.get("level") || "").trim();
   const mine = searchParams.get("mine") === "true";
-  const session = await getSession();
 
   if (mine) {
     if (!session) return NextResponse.json({ error: "UNAUTHORIZED" }, { status: 401 });

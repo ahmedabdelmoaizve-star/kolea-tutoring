@@ -61,8 +61,8 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Build It studio requires login.
-  if (pathname === "/buildit/studio" || pathname.startsWith("/buildit/studio/")) {
+  // Build It is available only to authenticated users.
+  if (pathname === "/buildit" || pathname.startsWith("/buildit/")) {
     if (!session) {
       const url = new URL("/", req.url);
       url.searchParams.set("auth", "1");
@@ -76,6 +76,6 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/pass-it", "/pass-it/:path*", "/buildit/studio/:path*", "/buildit/studio"],
+  matcher: ["/dashboard/:path*", "/pass-it", "/pass-it/:path*", "/buildit", "/buildit/:path*"],
 };
 
