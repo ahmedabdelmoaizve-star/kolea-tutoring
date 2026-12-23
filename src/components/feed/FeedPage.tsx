@@ -56,7 +56,18 @@ export function FeedPage({ teacherId }: { teacherId?: string }) {
               {p.isPinned && <span className="text-xs font-semibold text-[#8a6a1f]">Pinned</span>}
             </div>
             {p.title && <h3 className="font-bold text-[#1f3e34] mt-4">{p.title}</h3>}
-            <p className="text-sm text-[#4e655d] mt-2 whitespace-pre-wrap leading-7">{p.content}</p>
+            {p.content && <p className="text-sm text-[#4e655d] mt-2 whitespace-pre-wrap leading-7">{p.content}</p>}
+            {Array.isArray(p.media) && p.media.length > 0 && (
+              <div className={`mt-4 grid gap-2 ${p.media.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
+                {p.media.map((m:any) => (
+                  m.kind === 'VIDEO' ? (
+                    <video key={m.id} src={m.url} controls playsInline preload="metadata" className="w-full rounded-xl bg-black max-h-[420px]" />
+                  ) : (
+                    <img key={m.id} src={m.url} alt={m.fileName || 'Post media'} className="w-full rounded-xl object-cover max-h-[420px] border border-[#e3ece8]" loading="lazy" />
+                  )
+                ))}
+              </div>
+            )}
 
             {p.liveLesson && (
               <div className="mt-4 border border-[#dbe7e2] rounded-xl p-4 bg-[#f7fbf9]">
