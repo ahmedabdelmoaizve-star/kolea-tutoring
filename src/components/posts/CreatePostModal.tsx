@@ -59,10 +59,10 @@ export function CreatePostModal({ open, onClose, onCreated }: { open: boolean; o
   useEffect(() => { setMounted(true); }, []);
   if (!open || !mounted) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[120] overflow-y-auto">
-      <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
-        <div className="fixed inset-0 bg-black/50" onClick={close} />
-        <div className="relative bg-white rounded-2xl w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl my-auto">
+    <div className="fixed inset-0 z-[10050] overflow-y-auto">
+      <div className="fixed inset-0 bg-black/50" onClick={close} />
+      <div className="relative min-h-full flex items-center justify-center p-4 sm:p-6">
+        <div className="relative bg-white rounded-2xl w-full max-w-2xl p-5 sm:p-6 shadow-2xl">
           <div className="flex items-center justify-between gap-3 mb-5">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6a8a7d]">EduPlus</p>

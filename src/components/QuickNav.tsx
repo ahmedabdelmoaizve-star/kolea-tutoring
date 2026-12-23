@@ -71,7 +71,7 @@ function QuickNavInner({ me }: { me: Me }) {
       )}
 
       {openNav && mounted && createPortal(
-        <div className="fixed inset-0 z-[110]">
+        <div className="fixed inset-0 z-[10050]">
           <div className="absolute inset-0 bg-black/35" onClick={()=>setOpenNav(false)} />
           <aside className={`absolute top-0 bottom-0 w-[min(320px,88vw)] bg-white shadow-2xl p-5 overflow-y-auto ${lang === 'ar' ? 'right-0 border-l border-[#dbe7e2]' : 'left-0 border-r border-[#dbe7e2]'}`}>
             <div className="flex items-center justify-between gap-3 mb-5">
