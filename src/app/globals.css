@@ -734,7 +734,7 @@ body.has-glow-cursor [role="button"] {
   position: fixed;
   top: 0;
   left: 0;
-  z-index: 9999;
+  z-index: 20050;
   width: 22px;
   height: 22px;
   border-radius: 999px;
