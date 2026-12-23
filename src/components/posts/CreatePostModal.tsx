@@ -56,12 +56,17 @@ export function CreatePostModal({ open, onClose, onCreated }: { open: boolean; o
 
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[120] bg-black/45 flex items-center justify-center p-4" onClick={(e)=>{ if(e.target===e.currentTarget) close(); }}>
-      <div className="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-6 shadow-2xl">
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <h3 className="font-bold text-[#1f3e34] text-xl">Create Post</h3>
-          <button type="button" className="btn btn-ghost !py-2 !px-3" onClick={close}>✕</button>
-        </div>
+    <div className="fixed inset-0 z-[120] overflow-y-auto">
+      <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
+        <div className="fixed inset-0 bg-black/50" onClick={close} />
+        <div className="relative bg-white rounded-2xl w-full max-w-2xl max-h-[calc(100vh-2rem)] overflow-y-auto p-5 sm:p-6 shadow-2xl my-auto">
+          <div className="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6a8a7d]">EduPlus</p>
+              <h3 className="font-bold text-[#1f3e34] text-xl sm:text-2xl mt-1">Create Post</h3>
+            </div>
+            <button type="button" className="w-10 h-10 rounded-xl border border-[#dbe7e2] bg-white text-[#5f726c] hover:bg-[#f7faf9] grid place-items-center" onClick={close} aria-label="Close">✕</button>
+          </div>
         {msg && <div className="alert alert-error mb-4">{msg}</div>}
         <form onSubmit={create} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -118,6 +123,7 @@ export function CreatePostModal({ open, onClose, onCreated }: { open: boolean; o
             <button className="btn btn-primary" disabled={busy}>{busy?"Publishing...":"Publish"}</button>
           </div>
         </form>
+        </div>
       </div>
     </div>
   );
