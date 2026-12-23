@@ -1,5 +1,6 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 const empty = { title:"", content:"", type:"POST", isPinned:false, createLesson:false, lesson:{ title:"", description:"", scheduledAt:"", durationMinutes:60, priceDa:0, maxSeats:"", meetLink:"", bookingDeadline:"", publishLesson:true } };
 type Picked = { file: File; url: string; kind: "IMAGE"|"VIDEO" };
@@ -54,8 +55,10 @@ export function CreatePostModal({ open, onClose, onCreated }: { open: boolean; o
     reset(); onClose(); onCreated?.();
   }
 
-  if (!open) return null;
-  return (
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
+  if (!open || !mounted) return null;
+  return createPortal(
     <div className="fixed inset-0 z-[120] overflow-y-auto">
       <div className="min-h-full flex items-center justify-center p-4 sm:p-6">
         <div className="fixed inset-0 bg-black/50" onClick={close} />
@@ -125,6 +128,7 @@ export function CreatePostModal({ open, onClose, onCreated }: { open: boolean; o
         </form>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

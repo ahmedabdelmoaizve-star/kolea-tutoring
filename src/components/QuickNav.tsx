@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useI18n } from "@/lib/i18n";
 import { roleHome } from "@/lib/role";
 import { CreatePostModal } from "@/components/posts/CreatePostModal";
@@ -34,7 +35,9 @@ function QuickNavInner({ me }: { me: Me }) {
   const { t, lang } = useI18n();
   const [openNav, setOpenNav] = useState(false);
   const [openPost, setOpenPost] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const pathname = usePathname();
+  useEffect(() => { setMounted(true); }, []);
   const isTeacher = me?.role === "TEACHER";
   const isLoggedIn = !!me?.role;
   const dash = me?.role ? roleHome(me.role) : "/";
@@ -67,7 +70,7 @@ function QuickNavInner({ me }: { me: Me }) {
         </button>
       )}
 
-      {openNav && (
+      {openNav && mounted && createPortal(
         <div className="fixed inset-0 z-[110]">
           <div className="absolute inset-0 bg-black/35" onClick={()=>setOpenNav(false)} />
           <aside className={`absolute top-0 bottom-0 w-[min(320px,88vw)] bg-white shadow-2xl p-5 overflow-y-auto ${lang === 'ar' ? 'right-0 border-l border-[#dbe7e2]' : 'left-0 border-r border-[#dbe7e2]'}`}>
@@ -100,7 +103,8 @@ function QuickNavInner({ me }: { me: Me }) {
               })}
             </nav>
           </aside>
-        </div>
+        </div>,
+        document.body
       )}
 
       <CreatePostModal open={openPost} onClose={()=>setOpenPost(false)} />
