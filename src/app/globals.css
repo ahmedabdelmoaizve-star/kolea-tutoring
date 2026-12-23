@@ -1795,46 +1795,7 @@ a.passit-file-chip:hover { background: #dff1e7; }
   }
 }
 
-/* Login 3D cube background */
-.auth-page { position: relative; overflow-x: clip; }
-.login-cube-wrap {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  padding-right: min(6vw, 90px);
-  padding-top: 40px;
-}
-.login-cube {
-  width: min(760px, 52vw);
-  height: min(760px, 52vw);
-  opacity: 1;
-  filter: drop-shadow(0 24px 70px rgba(46, 139, 99, 0.22));
-  transform: translateX(2%);
-}
-.auth-page .site-header,
-.auth-page .auth-main,
-.auth-page .auth-footer {
-  position: relative;
-  z-index: 5;
-}
-.auth-side { position: relative; }
-.auth-side .auth-card,
-.auth-side .auth-side-note { position: relative; z-index: 2; }
-@media (max-width: 1180px) {
-  .login-cube-wrap { justify-content: center; padding-right: 0; padding-top: 120px; }
-  .login-cube { width: min(620px, 78vw); height: min(620px, 78vw); opacity: .55; }
-}
-@media (max-width: 700px) {
-  .login-cube-wrap { align-items: flex-start; padding-top: 110px; }
-  .login-cube { width: min(420px, 92vw); height: min(420px, 92vw); opacity: .42; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .login-cube { filter: drop-shadow(0 16px 40px rgba(46, 139, 99, 0.18)); }
-}
+
 
 /* Build It intro */
 .buildit-intro{position:fixed;inset:0;z-index:10000;background:radial-gradient(ellipse 900px 500px at 50% 45%, #163f31 0%, #0b1f19 55%, #071411 100%);display:flex;align-items:center;justify-content:center;overflow:hidden;transition:opacity .7s ease, transform .7s ease;}
