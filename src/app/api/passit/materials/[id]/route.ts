@@ -60,30 +60,31 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     data.subjectId = subjectId;
   }
 
-  if (!current.isFree) {
-    if (fd.has("priceType")) {
-      const pt = String(fd.get("priceType") || "").toUpperCase();
-      if (pt === "FIXED" || pt === "NEGOTIABLE") data.priceType = pt;
-    }
-    const nextType = data.priceType || current.priceType;
-    if (fd.has("price")) {
-      const priceRaw = String(fd.get("price") || "").trim();
-      if (nextType === "FIXED") {
-        const price = Number.parseInt(priceRaw, 10);
-        if (!Number.isFinite(price) || price < 0) return NextResponse.json({ error: "INVALID_PRICE" }, { status: 400 });
-        data.price = price;
+  // Pass It: Buy/Sell only (Give It removed).
+  data.isFree = false;
+  if (fd.has("priceType")) {
+    const pt = String(fd.get("priceType") || "").toUpperCase();
+    if (pt === "FIXED" || pt === "NEGOTIABLE") data.priceType = pt;
+  }
+  const nextType = data.priceType || (current.priceType === "FREE" ? "FIXED" : current.priceType) || "FIXED";
+  if (fd.has("price")) {
+    const priceRaw = String(fd.get("price") || "").trim();
+    if (nextType === "FIXED") {
+      const price = Number.parseInt(priceRaw, 10);
+      if (!Number.isFinite(price) || price < 0) return NextResponse.json({ error: "INVALID_PRICE" }, { status: 400 });
+      data.price = price;
+    } else {
+      if (priceRaw === "") {
+        data.price = null;
       } else {
-        if (priceRaw === "") {
-          data.price = null;
-        } else {
-          const parsed = Number.parseInt(priceRaw, 10);
-          if (Number.isFinite(parsed) && parsed >= 0) data.price = parsed;
-        }
+        const parsed = Number.parseInt(priceRaw, 10);
+        if (Number.isFinite(parsed) && parsed >= 0) data.price = parsed;
       }
     }
-  } else {
-    data.price = null;
-    data.priceType = "FREE";
+  }
+  if (!fd.has("price") && current.isFree) {
+    // legacy free material edited after Give It removal: keep price null but mark as negotiable unless set
+    data.priceType = data.priceType || "NEGOTIABLE";
   }
 
   const newFiles = fd.getAll("files").filter((f): f is File => f instanceof File && f.size > 0);

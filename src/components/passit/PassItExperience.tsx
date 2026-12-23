@@ -7,7 +7,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { BookIntro } from "@/components/passit/BookIntro";
 import { useI18n } from "@/lib/i18n";
 import {
-  PASSIT_BADGE,
   PASSIT_LEVELS,
   PASSIT_TYPES,
   MAX_FILES,
@@ -85,7 +84,7 @@ type MessageItem = {
 };
 
 type Section = "home" | "materials" | "publish" | "requests" | "messages";
-type ViewFilter = "all" | "buy" | "sell" | "give";
+type ViewFilter = "all" | "buy" | "sell";
 
 const EMPTY_FORM = {
   title: "",
@@ -129,7 +128,7 @@ export function PassItExperience() {
   const [fType, setFType] = useState("");
   const [fPriceType, setFPriceType] = useState("");
   const [fMaxPrice, setFMaxPrice] = useState("");
-  const [publishMode, setPublishMode] = useState<"SELL" | "GIVE">("GIVE");
+  const [publishMode, setPublishMode] = useState<"SELL">("SELL");
   const [editing, setEditing] = useState<Material | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [files, setFiles] = useState<File[]>([]);
@@ -169,7 +168,7 @@ export function PassItExperience() {
     try {
       const params = new URLSearchParams();
       if (view === "buy") params.set("view", "buy");
-      if (view === "give") params.set("view", "give");
+      if (view === "sell") params.set("view", "sell");
       if (q.trim()) params.set("q", q.trim());
       if (fSubject) params.set("subject", fSubject);
       if (fLevel) params.set("level", fLevel);
@@ -232,13 +231,11 @@ export function PassItExperience() {
     setIntro(true);
 
     if (tab === "buy") { setSection("materials"); setView("buy"); }
-    else if (tab === "give") { setSection("materials"); setView("give"); }
     else if (tab === "sell") { setSection("materials"); setView("sell"); }
     else if (tab === "materials") { setSection("materials"); setView("all"); }
     else if (tab === "requests") { setSection("requests"); }
     else if (tab === "messages") { setSection("messages"); }
     else if (tab === "publish-sell") { setSection("publish"); setPublishMode("SELL"); }
-    else if (tab === "publish-give") { setSection("publish"); setPublishMode("GIVE"); }
 
     // Keep URL support for deep links, but never bypass the entrance animation.
     void partner;
@@ -288,12 +285,12 @@ export function PassItExperience() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function openPublish(mode: "SELL" | "GIVE", material?: Material) {
+  function openPublish(mode: "SELL" = "SELL", material?: Material) {
     if (!studentId) {
       notify("Sign in as a student to publish materials.");
       return;
     }
-    setPublishMode(material ? (material.isFree ? "GIVE" : "SELL") : mode);
+    setPublishMode("SELL");
     setEditing(material || null);
     setForm(
       material
@@ -320,7 +317,7 @@ export function PassItExperience() {
     setBusy(true);
     try {
       const fd = new FormData();
-      const isFree = publishMode === "GIVE";
+      const isFree = false;
       fd.append("title", form.title.trim());
       fd.append("subjectId", form.subjectId);
       fd.append("academicLevel", form.academicLevel);
@@ -356,7 +353,7 @@ export function PassItExperience() {
       setFiles([]);
       loadMaterials();
       loadMine();
-      go("materials", isFree ? "give" : "buy");
+      go("materials", "buy");
     } catch {
       notify("Something went wrong. Please try again.");
     } finally {
@@ -550,8 +547,8 @@ export function PassItExperience() {
   }
 
   const shownMaterials = useMemo(() => {
-    if (view === "sell") return myMaterials.filter((m) => !m.isFree);
-    if (section === "publish" && view === "give") return myMaterials.filter((m) => m.isFree);
+    if (view === "sell") return myMaterials;
+    if (section === "publish") return myMaterials;
     return materials;
   }, [section, view, myMaterials, materials]);
 
@@ -559,7 +556,6 @@ export function PassItExperience() {
     { key: "materials", label: "All Materials", viewFilter: "all" },
     { key: "materials", label: "Buy It", viewFilter: "buy" },
     { key: "materials", label: "Sell It", viewFilter: "sell" },
-    { key: "materials", label: "Give It", viewFilter: "give" },
     { key: "requests", label: t("passitRequests") },
     { key: "messages", label: t("passitMessages"), badge: unreadCount },
   ];
@@ -681,18 +677,7 @@ export function PassItExperience() {
                 <span className="passit-service-cta">{t("passitStartSelling")} <span>→</span></span>
               </button>
 
-              <button type="button" className="passit-service-card passit-service-give" onClick={() => openPublish("GIVE")}>
-                <span className="passit-service-ribbon">{PASSIT_BADGE}</span>
-                <span className="passit-service-icon">
-                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
-                    <path d="M12 21s-7-4.4-9-8.4C1.3 9.6 3 6 6.4 6c2 0 3.4 1.1 4.6 2.7C12.2 7.1 13.6 6 15.6 6 19 6 20.7 9.6 21 12.6c-2 4-9 8.4-9 8.4Z" />
-                  </svg>
-                </span>
-                <span className="passit-service-kicker">{t("passitGive")}</span>
-                <h2>Give Knowledge. Make a Difference.</h2>
-                <p>Not everything valuable needs a price. Share your lessons, summaries, and notebooks with students who need them. Your knowledge could make someone&apos;s academic journey easier.</p>
-                <span className="passit-service-cta">{t("passitShareFree")} <span>→</span></span>
-              </button>
+
             </section>
           </>
         )}
@@ -704,7 +689,7 @@ export function PassItExperience() {
               <div>
                 <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {t("passitMarketplace")}</span>
                 <h2 className="passit-section-title">
-                  {view === "give" ? t("passitGiveDesc") : view === "buy" ? t("passitBuyDesc") : view === "sell" ? t("passitSellDesc") : t("passitMarketplaceDesc")}
+                  {view === "buy" ? t("passitBuyDesc") : view === "sell" ? t("passitSellDesc") : t("passitMarketplaceDesc")}
                 </h2>
               </div>
               <div className="passit-panel-actions flex flex-wrap gap-2">
@@ -720,18 +705,13 @@ export function PassItExperience() {
                 >
                   {t("passitWantBtn")}
                 </button>
-                <button type="button" className="btn btn-primary !py-2.5 !px-4 text-sm" onClick={() => openPublish(view === "buy" || view === "sell" ? "SELL" : "GIVE")}>
-                  {view === "buy" || view === "sell" ? "+ " + t("passitSell") : "+ " + t("passitGive")}
+                <button type="button" className="btn btn-primary !py-2.5 !px-4 text-sm" onClick={() => openPublish("SELL")}>
+                  {"+ " + t("passitSell")}
                 </button>
               </div>
             </div>
 
-            {view === "give" && (
-              <div className="passit-give-banner">
-                <strong>{PASSIT_BADGE}</strong>
-                <span>{t("passitGiveDesc")}</span>
-              </div>
-            )}
+
             {view === "sell" && (
               <div className="passit-give-banner passit-sell-banner">
                 <strong>{t("passitMyOffersDesc")}</strong>
@@ -756,13 +736,13 @@ export function PassItExperience() {
                     {PASSIT_TYPES.map((ty) => <option key={ty} value={ty}>{ty}</option>)}
                   </select>
                 </div>
-                {view !== "give" && (
+                {true && (
                   <div className="flex flex-wrap items-center gap-2 mt-2">
                     <select className="input !w-auto min-w-[160px] text-sm" value={fPriceType} onChange={(e) => setFPriceType(e.target.value)}>
                       <option value="">{t("passitAllPrices")}</option>
                       <option value="FIXED">{t("passitFixed")}</option>
                       <option value="NEGOTIABLE">{t("passitNegotiable")}</option>
-                      <option value="FREE">{t("passitFree")}</option>
+  
                     </select>
                     <input
                       className="input !w-auto max-w-[160px] text-sm"
@@ -865,7 +845,7 @@ export function PassItExperience() {
                         </div>
                         {isOwner ? (
                           <div className="passit-owner-actions">
-                            <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>{t("edit")}</button>
+                            <button type="button" onClick={() => openPublish("SELL", m)}>{t("edit")}</button>
                             <button type="button" onClick={() => changeStatus(m, m.status === "PAUSED" ? "ACTIVE" : "PAUSED")}>
                               {m.status === "PAUSED" ? "Resume" : "Pause"}
                             </button>
@@ -888,28 +868,20 @@ export function PassItExperience() {
           </section>
         )}
 
-        {/* PUBLISH / DONATE */}
+        {/* PUBLISH / SELL */}
         {section === "publish" && (
           <section className="passit-panel passit-publish-panel">
             <div className="passit-panel-head">
               <div>
-                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {editing ? t("edit") : publishMode === "GIVE" ? t("passitGive") : t("passitSell")}</span>
+                <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {editing ? t("edit") : t("passitSell")}</span>
                 <h2 className="passit-section-title">
-                  {editing ? t("passitUpdateBtn") : publishMode === "GIVE" ? t("passitGiveDesc") : t("passitSellDesc")}
+                  {editing ? t("passitUpdateBtn") : t("passitSellDesc")}
                 </h2>
               </div>
-              <div className="passit-mode-switch">
-                <button type="button" className={publishMode === "GIVE" ? "is-active" : ""} onClick={() => { setPublishMode("GIVE"); if (editing && !editing.isFree) setEditing(null); }}>Give It</button>
-                <button type="button" className={publishMode === "SELL" ? "is-active" : ""} onClick={() => { setPublishMode("SELL"); if (editing && editing.isFree) setEditing(null); }}>Sell It</button>
-              </div>
+
             </div>
 
-            {publishMode === "GIVE" && (
-              <div className="passit-give-banner">
-                <strong>{PASSIT_BADGE}</strong>
-                <span>Donations are completely free. There is no price field and no payment.</span>
-              </div>
-            )}
+
 
             {!studentId ? (
               <div className="passit-empty">
@@ -1013,7 +985,7 @@ export function PassItExperience() {
                 </div>
                 <div className="passit-form-two">
                   <div>
-                    <label className="label">{t("passitType")} {publishMode === "GIVE" ? "" : ""}</label>
+                    <label className="label">{t("passitType")} </label>
                     <input className="input" placeholder="e.g. Campus handover, PDF sent by message" value={form.deliveryMethod} onChange={(e) => setForm({ ...form, deliveryMethod: e.target.value })} />
                   </div>
                   <div>
@@ -1023,9 +995,9 @@ export function PassItExperience() {
                 </div>
                 <div className="passit-form-actions">
                   <button type="submit" className="btn btn-primary auth-submit" disabled={busy}>
-                    <span>{busy ? t("publishing") : editing ? t("saveChanges") : publishMode === "GIVE" ? t("passitShareFree") : t("passitPublishBtn")}</span>
+                    <span>{busy ? t("publishing") : editing ? t("saveChanges") : t("passitPublishBtn")}</span>
                   </button>
-                  <button type="button" className="btn btn-outline" onClick={() => go("materials", publishMode === "GIVE" ? "give" : "buy")}>{t("cancel")}</button>
+                  <button type="button" className="btn btn-outline" onClick={() => go("materials", "buy")}>{t("cancel")}</button>
                 </div>
               </form>
             )}
@@ -1039,7 +1011,7 @@ export function PassItExperience() {
                       <span className={`passit-tag ${m.isFree ? "passit-tag-free" : "passit-tag-price"}`}>{formatMaterialPrice(m)}</span>
                       <b>{m.title}</b>
                       <span className="passit-mine-status">{m.status}</span>
-                      <button type="button" onClick={() => openPublish(m.isFree ? "GIVE" : "SELL", m)}>{t("edit")}</button>
+                      <button type="button" onClick={() => openPublish("SELL", m)}>{t("edit")}</button>
                       <button type="button" onClick={() => changeStatus(m, m.status === "PAUSED" ? "ACTIVE" : "PAUSED")}>{m.status === "PAUSED" ? "Resume" : "Pause"}</button>
                       <button type="button" className="is-danger" onClick={() => removeMaterial(m)}>Remove</button>
                     </div>
@@ -1259,7 +1231,7 @@ export function PassItExperience() {
                       {thread.length === 0 && <p className="passit-muted">Start the conversation.</p>}
                       {thread.map((m) => (
                         <div key={m.id} className={`passit-bubble ${m.senderId === studentId ? "is-mine" : ""}`}>
-                          {m.material && <div className="passit-bubble-context">{m.material.isFree ? PASSIT_BADGE : m.material.title}</div>}
+                          {m.material && <div className="passit-bubble-context">{m.material.title}</div>}
                           {m.wantRequest && <div className="passit-bubble-context">Request: {m.wantRequest.title}</div>}
                           <div>{m.body}</div>
                           {m.attachmentUrl && (

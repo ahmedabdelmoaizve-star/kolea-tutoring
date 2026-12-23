@@ -46,6 +46,9 @@ export default function Home() {
   return (
     <div className="auth-page page-bg min-h-screen">
       <AuthAtmosphere />
+      <div className="login-cube-wrap" aria-hidden="true">
+        <LoginCube />
+      </div>
       <SiteHeader />
 
       <main className="container-shell auth-main">
@@ -102,9 +105,6 @@ export default function Home() {
           </section>
 
           <section className="auth-side reveal reveal-delay-2">
-            <div className="login-cube-wrap" aria-hidden="true">
-              <LoginCube />
-            </div>
             <Suspense fallback={<div className="auth-card auth-card--panel" />}>
               <AuthPanel />
             </Suspense>

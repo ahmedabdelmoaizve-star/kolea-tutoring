@@ -29,8 +29,8 @@ export async function GET(req: NextRequest) {
     where.status = { not: "REMOVED" };
   } else {
     where.status = "ACTIVE";
-    if (view === "buy") where.isFree = false;
-    if (view === "give") where.isFree = true;
+    // Pass It focuses on Buy/Sell only (no Give It).
+    where.isFree = false;
   }
 
   const subject = sp.get("subject");
@@ -43,7 +43,7 @@ export async function GET(req: NextRequest) {
   if (subject) where.subjectId = subject;
   if (level) where.academicLevel = level;
   if (type) where.materialType = type;
-  if (priceType && ["FIXED", "NEGOTIABLE", "FREE"].includes(priceType)) {
+  if (priceType && ["FIXED", "NEGOTIABLE"].includes(priceType)) {
     where.priceType = priceType;
   }
   if (maxPriceRaw && maxPriceRaw.trim() !== "") {
@@ -51,7 +51,7 @@ export async function GET(req: NextRequest) {
     if (Number.isFinite(maxPrice) && maxPrice >= 0) {
       where.AND = [
         ...(where.AND || []),
-        { OR: [{ isFree: true }, { priceType: "NEGOTIABLE" }, { price: { lte: maxPrice } }] },
+        { OR: [{ priceType: "NEGOTIABLE" }, { price: { lte: maxPrice } }] },
       ];
     }
   }
@@ -90,9 +90,9 @@ export async function POST(req: NextRequest) {
     const academicLevel = String(fd.get("academicLevel") || "").trim();
     const materialType = String(fd.get("materialType") || "").trim();
     const description = String(fd.get("description") || "").trim();
-    const isFree = String(fd.get("isFree") || "") === "true";
-    const priceTypeRaw = String(fd.get("priceType") || (isFree ? "FREE" : "FIXED")).toUpperCase();
-    const priceType = isFree ? "FREE" : priceTypeRaw === "NEGOTIABLE" ? "NEGOTIABLE" : "FIXED";
+    const isFree = false;
+    const priceTypeRaw = String(fd.get("priceType") || "FIXED").toUpperCase();
+    const priceType = priceTypeRaw === "NEGOTIABLE" ? "NEGOTIABLE" : "FIXED";
     const deliveryMethod = String(fd.get("deliveryMethod") || "").trim();
     const contactInfo = String(fd.get("contactInfo") || "").trim();
     const priceRaw = String(fd.get("price") || "").trim();
@@ -104,10 +104,10 @@ export async function POST(req: NextRequest) {
     if (!subject) return NextResponse.json({ error: "INVALID_SUBJECT" }, { status: 400 });
 
     let price: number | null = null;
-    if (!isFree && priceType === "FIXED") {
+    if (priceType === "FIXED") {
       price = Number.parseInt(priceRaw, 10);
       if (!Number.isFinite(price) || price < 0) return NextResponse.json({ error: "INVALID_PRICE" }, { status: 400 });
-    } else if (!isFree && priceType === "NEGOTIABLE" && priceRaw) {
+    } else if (priceType === "NEGOTIABLE" && priceRaw) {
       const parsed = Number.parseInt(priceRaw, 10);
       if (Number.isFinite(parsed) && parsed >= 0) price = parsed;
     }
@@ -131,9 +131,9 @@ export async function POST(req: NextRequest) {
         academicLevel,
         materialType,
         description,
-        price: isFree ? null : price,
+        price,
         priceType,
-        isFree,
+        isFree: false,
         deliveryMethod: deliveryMethod || null,
         contactInfo: contactInfo || null,
         files: { create: fileData },

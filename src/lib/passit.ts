@@ -16,16 +16,16 @@ export const PASSIT_TYPES = [
   "Other",
 ] as const;
 
-export const PASSIT_BADGE = "FREE – DONATED BY A STUDENT";
+export const PASSIT_BADGE = "PASS IT";
 export const MAX_FILE_BYTES = 2 * 1024 * 1024; // 2 MB per file
 export const MAX_FILES = 3;
 
 export function formatMaterialPrice(m: { isFree?: boolean; priceType?: string | null; price?: number | null }) {
-  if (m.isFree || m.priceType === "FREE") return PASSIT_BADGE;
   if (m.priceType === "NEGOTIABLE") {
     return m.price != null ? `Price negotiable (${m.price} DA)` : "Price negotiable";
   }
-  return m.price != null ? `${m.price} DA` : "Price negotiable";
+  if (m.price != null) return `${m.price} DA`;
+  return "Price negotiable";
 }
 
 export function materialInclude() {

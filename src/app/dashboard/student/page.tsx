@@ -132,7 +132,7 @@ export default function StudentDashboard() {
               <div>
                 <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> Pass It</span>
                 <h2 className="font-bold text-[#1f3e34] text-lg mt-2">Pass It — Student Marketplace</h2>
-                <p className="text-sm text-[#6a7d76] mt-1">Buy, sell, donate, and request study materials with other students.</p>
+                <p className="text-sm text-[#6a7d76] mt-1">Buy, sell, and request study materials with other students.</p>
               </div>
               <button
                 type="button"
@@ -163,7 +163,7 @@ export default function StudentDashboard() {
             <div className="flex flex-wrap gap-2 mt-4">
               <Link href="/pass-it?tab=buy" className="btn btn-outline !py-2 !px-3 text-sm">Buy It</Link>
               <Link href="/pass-it?tab=publish-sell" className="btn btn-outline !py-2 !px-3 text-sm">Sell It</Link>
-              <Link href="/pass-it?tab=publish-give" className="btn btn-outline !py-2 !px-3 text-sm">Give It</Link>
+              <Link href="/pass-it?tab=buy" className="btn btn-outline !py-2 !px-3 text-sm">Buy It</Link>
               <Link href="/pass-it?tab=requests" className="btn btn-ghost text-sm">Student Requests</Link>
             </div>
           </div>

@@ -13,10 +13,11 @@ export function LoginCube() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarsePointer = window.matchMedia("(hover: none), (pointer: coarse)");
     const interactive = !reduceMotion.matches && !coarsePointer.matches;
+    const autoRotate = !reduceMotion.matches && !interactive;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
-    camera.position.set(0, 0.1, 5.2);
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(0, 0, 7.2);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -29,15 +30,15 @@ export function LoginCube() {
     const group = new THREE.Group();
     scene.add(group);
 
-    const geometry = new THREE.BoxGeometry(1.7, 1.7, 1.7, 2, 2, 2);
+    const geometry = new THREE.BoxGeometry(2.6, 2.6, 2.6, 2, 2, 2);
 
     const materials = [
-      new THREE.MeshPhysicalMaterial({ color: 0x2f9b6f, metalness: 0.15, roughness: 0.25, transparent: true, opacity: 0.92, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x3fb985, metalness: 0.12, roughness: 0.28, transparent: true, opacity: 0.92, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x7fdcb5, metalness: 0.08, roughness: 0.22, transparent: true, opacity: 0.9, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x1f6a4f, metalness: 0.18, roughness: 0.3, transparent: true, opacity: 0.95, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x49c28c, metalness: 0.12, roughness: 0.26, transparent: true, opacity: 0.92, clearcoat: 0.55, clearcoatRoughness: 0.25 }),
-      new THREE.MeshPhysicalMaterial({ color: 0x2a845f, metalness: 0.16, roughness: 0.28, transparent: true, opacity: 0.94, clearcoat: 0.55, clearcoatRoughness: 0.25 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x2f9b6f, metalness: 0.18, roughness: 0.18, transparent: true, opacity: 0.96, clearcoat: 0.9, clearcoatRoughness: 0.18, reflectivity: 0.8 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x46c089, metalness: 0.16, roughness: 0.2, transparent: true, opacity: 0.96, clearcoat: 0.85, clearcoatRoughness: 0.18, reflectivity: 0.8 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x8de8c1, metalness: 0.1, roughness: 0.16, transparent: true, opacity: 0.92, clearcoat: 0.75, clearcoatRoughness: 0.2 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x1f6a4f, metalness: 0.22, roughness: 0.24, transparent: true, opacity: 0.98, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x57c996, metalness: 0.14, roughness: 0.2, transparent: true, opacity: 0.96, clearcoat: 0.85, clearcoatRoughness: 0.18 }),
+      new THREE.MeshPhysicalMaterial({ color: 0x2f8a66, metalness: 0.2, roughness: 0.22, transparent: true, opacity: 0.97, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
     ];
 
     const cube = new THREE.Mesh(geometry, materials);
@@ -46,45 +47,50 @@ export function LoginCube() {
     const edges = new THREE.EdgesGeometry(geometry);
     const line = new THREE.LineSegments(
       edges,
-      new THREE.LineBasicMaterial({ color: 0xcff7e4, transparent: true, opacity: 0.75 })
+      new THREE.LineBasicMaterial({ color: 0xd8fff0, transparent: true, opacity: 0.95 })
     );
     group.add(line);
 
-    const innerGeo = new THREE.BoxGeometry(1.05, 1.05, 1.05);
-    const innerMat = new THREE.MeshBasicMaterial({ color: 0x7ff0bf, wireframe: true, transparent: true, opacity: 0.12 });
+    const innerGeo = new THREE.BoxGeometry(1.55, 1.55, 1.55);
+    const innerMat = new THREE.MeshBasicMaterial({ color: 0x8ff5ca, wireframe: true, transparent: true, opacity: 0.16 });
     const inner = new THREE.Mesh(innerGeo, innerMat);
     group.add(inner);
 
-    const glowGeo = new THREE.PlaneGeometry(4.8, 4.8);
+    const glowGeo = new THREE.PlaneGeometry(7.5, 7.5);
     const glowMat = new THREE.MeshBasicMaterial({
-      color: 0x66d9a8,
+      color: 0x6fdfad,
       transparent: true,
-      opacity: 0.18,
+      opacity: 0.22,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
     const glow = new THREE.Mesh(glowGeo, glowMat);
-    glow.position.z = -1.2;
+    glow.position.z = -1.8;
     scene.add(glow);
 
-    const ambient = new THREE.AmbientLight(0xeafff6, 0.95);
+    const ambient = new THREE.AmbientLight(0xf2fff9, 1.0);
     scene.add(ambient);
 
-    const key = new THREE.DirectionalLight(0xffffff, 1.15);
-    key.position.set(3, 4, 5);
+    const key = new THREE.DirectionalLight(0xffffff, 1.35);
+    key.position.set(4, 5, 6);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0x8fe8c2, 0.75);
-    fill.position.set(-4, -1.5, 3);
+    const fill = new THREE.DirectionalLight(0x9ef0c9, 0.9);
+    fill.position.set(-5, -2, 4);
     scene.add(fill);
 
-    const rim = new THREE.PointLight(0x7ff0bf, 1.4, 20);
-    rim.position.set(-2.5, 2.2, 2.5);
+    const rim = new THREE.PointLight(0x8ff5ca, 2.0, 30);
+    rim.position.set(-3.5, 2.8, 3.5);
     scene.add(rim);
 
-    const target = { x: 0.45, y: 0.6 };
-    const current = { x: 0.45, y: 0.6 };
-    let idlePhase = 0;
+    const back = new THREE.PointLight(0x2f8b63, 1.2, 30);
+    back.position.set(2.5, -3, -4);
+    scene.add(back);
+
+    // Rotation targets based on actual mouse position.
+    const target = { x: -0.35, y: 0.55 };
+    const current = { x: -0.35, y: 0.55 };
+    let pointerSeen = false;
     let lastMove = performance.now();
     let raf = 0;
     let disposed = false;
@@ -105,46 +111,62 @@ export function LoginCube() {
 
     function onMove(e: PointerEvent) {
       if (e.pointerType && e.pointerType !== "mouse") return;
-      const rect = (wrap as HTMLDivElement).getBoundingClientRect();
-      // use window-relative normalized position for natural feel
-      const nx = (e.clientX / window.innerWidth) * 2 - 1;
-      const ny = (e.clientY / window.innerHeight) * 2 - 1;
-      const maxX = 0.75;
-      const maxY = 0.95;
+      // Mouse position mapped to rotation (not position). Center = neutral.
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;  // -1..1
+      const ny = (e.clientY / window.innerHeight) * 2 - 1; // -1..1
+      const maxY = 1.1;  // horizontal mouse -> Y rotation
+      const maxX = 0.75; // vertical mouse -> X rotation
       target.y = nx * maxY;
       target.x = ny * maxX;
+      pointerSeen = true;
       lastMove = performance.now();
     }
 
     if (interactive) {
       window.addEventListener("pointermove", onMove, { passive: true });
+      window.addEventListener("pointerdown", onMove, { passive: true });
     }
 
     function animate() {
       if (disposed) return;
       raf = window.requestAnimationFrame(animate);
       const now = performance.now();
-      const idle = now - lastMove > 1400;
+      const idleMs = now - lastMove;
+      const idle = idleMs > 1800;
 
-      if (idle || !interactive) {
-        idlePhase += 0.005;
-        target.x = 0.42 + Math.sin(idlePhase * 0.9) * 0.18;
-        target.y += 0.0035;
-      }
+      // When idle, keep rotation target settled where the mouse left it.
+      // Add only a very subtle floating movement (position), not rotation drift.
+      const floatY = Math.sin(now * 0.0009) * (idle ? 0.12 : 0.07);
+      const floatX = Math.cos(now * 0.0007) * (idle ? 0.04 : 0.02);
 
-      // smooth interpolation
-      current.x += (target.x - current.x) * 0.06;
-      current.y += (target.y - current.y) * 0.06;
+      // Smooth interpolation (easing) toward mouse-controlled target.
+      current.x += (target.x - current.x) * 0.075;
+      current.y += (target.y - current.y) * 0.075;
 
       group.rotation.x = current.x;
       group.rotation.y = current.y;
+      group.position.y = floatY;
+      group.position.x = floatX;
 
-      // subtle floating
-      group.position.y = Math.sin(now * 0.0011) * 0.08;
-      inner.rotation.x -= 0.003;
-      inner.rotation.y += 0.004;
+      inner.rotation.x += 0.003;
+      inner.rotation.y -= 0.004;
 
-      glow.material.opacity = 0.16 + (Math.sin(now * 0.0015) + 1) * 0.025;
+      // Gentle glow pulse
+      glow.material.opacity = 0.18 + (Math.sin(now * 0.0012) + 1) * 0.035;
+
+      // Subtle idle hint before first interaction on desktop
+      if (interactive && !pointerSeen) {
+        const t = now * 0.00035;
+        group.rotation.y = Math.sin(t) * 0.35;
+        group.rotation.x = -0.28 + Math.cos(t * 0.8) * 0.08;
+      }
+
+      // Mobile/tablet fallback: subtle automatic rotation
+      if (autoRotate) {
+        const t = now * 0.00025;
+        group.rotation.y = Math.sin(t) * 0.45;
+        group.rotation.x = -0.28 + Math.cos(t * 0.7) * 0.12;
+      }
 
       renderer.render(scene, camera);
     }
@@ -155,6 +177,7 @@ export function LoginCube() {
       disposed = true;
       window.cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onMove);
       ro.disconnect();
       geometry.dispose();
       edges.dispose();

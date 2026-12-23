@@ -1,62 +1,66 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
+import { formatMaterialPrice } from "@/lib/passit";
 import { useI18n } from "@/lib/i18n";
-import { formatMaterialPrice, PASSIT_BADGE } from "@/lib/passit";
 
-type Material = any;
-
-export function MaterialDetail({ id }: { id: string }) {
-  const { t, lang } = useI18n();
+export function MaterialDetail() {
+  const { lang, t } = useI18n();
+  const params = useParams<{ id: string }>();
+  const id = params?.id;
   const router = useRouter();
-  const [material, setMaterial] = useState<Material | null>(null);
+  const [material, setMaterial] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [me, setMe] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [buying, setBuying] = useState(false);
   const [agreedPrice, setAgreedPrice] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([
-      fetch(`/api/passit/materials/${id}`).then((r) => r.json()).catch(() => ({})),
-      fetch("/api/auth/me").then((r) => r.json()).catch(() => ({})),
-      fetch("/api/passit/saved").then((r) => r.json()).catch(() => ({})),
-    ]).then(([m, auth, s]) => {
-      setMaterial(m.material || null);
-      setMe(auth.user?.studentProfile?.id || null);
-      setSaved((s.savedIds || []).includes(id));
-      if (!m.material) setError("Material not found.");
-    }).finally(() => setLoading(false));
+    (async () => {
+      try {
+        const mRes = await fetch("/api/auth/me");
+        if (mRes.ok) {
+          const md = await mRes.json();
+          setMe(md.profile?.id || null);
+        }
+      } catch {}
+      if (!id) return;
+      try {
+        const res = await fetch(`/api/passit/materials/${id}`);
+        const d = await res.json();
+        if (!res.ok) { setError(d.error || "NOT_FOUND"); return; }
+        setMaterial(d.material);
+        const savedRes = await fetch("/api/passit/saved").then(r => r.ok ? r.json() : { saved: [] }).catch(() => ({ saved: [] }));
+        setSaved((savedRes.saved || []).some((s: any) => s.materialId === id));
+      } catch {
+        setError("LOAD_ERROR");
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, [id]);
 
   async function contact() {
     if (!material) return;
-    const res = await fetch("/api/passit/requests", {
+    const res = await fetch("/api/passit/conversations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ materialId: material.id, message: `Hello, I'm interested in "${material.title}".` }),
+      body: JSON.stringify({ materialId: material.id, toStudentId: material.ownerId }),
     });
-    if (res.ok) {
-      router.push(`/pass-it?tab=messages&partner=${encodeURIComponent(material.ownerId)}`);
-    } else {
-      const d = await res.json().catch(() => ({}));
-      setMsg(d.error === "OWN_MATERIAL" ? "This is your own material." : "Could not open conversation.");
-    }
+    const d = await res.json();
+    if (res.ok && d.conversation?.id) router.push(`/pass-it?tab=messages&c=${d.conversation.id}`);
   }
 
   async function toggleSave() {
-    const res = await fetch("/api/passit/saved", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ materialId: id }),
-    });
-    const d = await res.json().catch(() => ({}));
-    if (res.ok) setSaved(!!d.saved);
+    if (!material) return;
+    const res = await fetch("/api/passit/saved", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ materialId: material.id }) });
+    if (res.ok) { const d = await res.json(); setSaved(!!d.saved); }
   }
 
   async function buyNow() {
@@ -74,10 +78,9 @@ export function MaterialDetail({ id }: { id: string }) {
     setBuying(false);
     if (!res.ok) {
       if (d.error === "ALREADY_EXISTS") { setMsg(t("pendingStatus")); return; }
-      if (d.error === "FREE_MATERIAL") { setMsg(t("freeNoCommission")); return; }
       setMsg(d.error || "ERROR"); return;
     }
-    setMsg(t("confirmPurchase"));
+    setMsg(t("manualPaymentNote"));
     router.push("/dashboard/student");
   }
 
@@ -86,11 +89,11 @@ export function MaterialDetail({ id }: { id: string }) {
       <SiteHeader />
       <main className="container-shell passit-main">
         <div className="mb-4">
-          <Link href="/pass-it?tab=materials" className="auth-back">← Back to Pass It</Link>
+          <Link href="/pass-it?tab=materials" className="auth-back">← {t("backToPassit")}</Link>
         </div>
 
         {loading ? (
-          <div className="passit-panel passit-empty">Loading...</div>
+          <div className="passit-panel passit-empty">...</div>
         ) : error || !material ? (
           <div className="passit-panel passit-empty">{error || "Not found."}</div>
         ) : (
@@ -98,7 +101,7 @@ export function MaterialDetail({ id }: { id: string }) {
             <div className="passit-detail-layout">
               <div>
                 <div className="passit-card-top mb-3">
-                  <span className={`passit-tag ${material.isFree ? "passit-tag-free" : "passit-tag-price"}`}>{formatMaterialPrice(material)}</span>
+                  <span className="passit-tag passit-tag-price">{formatMaterialPrice(material)}</span>
                   <span className="text-xs text-[#6a7d76]">{material.materialType}</span>
                 </div>
                 <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> {lang === "ar" ? material.subject?.nameAr : material.subject?.nameFr}</span>
@@ -111,15 +114,15 @@ export function MaterialDetail({ id }: { id: string }) {
                 </div>
 
                 {material.deliveryMethod && (
-                  <div className="mt-4 passit-card-delivery">Delivery method: <b>{material.deliveryMethod}</b></div>
+                  <div className="mt-4 passit-card-delivery">{t("delivery")}: <b>{material.deliveryMethod}</b></div>
                 )}
                 {material.contactInfo && (
-                  <div className="mt-3 text-sm text-[#5a7068]">Contact note: <b>{material.contactInfo}</b></div>
+                  <div className="mt-3 text-sm text-[#5a7068]">Contact: <b>{material.contactInfo}</b></div>
                 )}
 
                 {material.files?.length > 0 && (
                   <div className="mt-6">
-                    <h2 className="passit-subtitle">Files / previews</h2>
+                    <h2 className="passit-subtitle">Files</h2>
                     <div className="passit-detail-files">
                       {material.files.map((f: any) => (
                         <a key={f.id} href={f.url} target="_blank" rel="noreferrer" className="passit-detail-file">
@@ -127,7 +130,7 @@ export function MaterialDetail({ id }: { id: string }) {
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={f.url} alt={f.fileName} />
                           ) : (
-                            <div className="passit-detail-file-pdf">📄 <span>{f.fileName}</span></div>
+                            <div className="passit-detail-file-pdf">PDF <span>{f.fileName}</span></div>
                           )}
                         </a>
                       ))}
@@ -138,7 +141,7 @@ export function MaterialDetail({ id }: { id: string }) {
 
               <aside className="passit-detail-side">
                 <div className="card p-5">
-                  <div className="text-xs font-bold text-[#6a7d76] uppercase tracking-wide mb-3">{material.isFree ? "Give It" : t("seller")}</div>
+                  <div className="text-xs font-bold text-[#6a7d76] uppercase tracking-wide mb-3">{t("seller")}</div>
                   <div className="flex items-center gap-3">
                     <span className="passit-owner-avatar !w-12 !h-12 text-base">
                       {material.owner?.firstName?.[0]}{material.owner?.lastName?.[0]}
@@ -157,26 +160,23 @@ export function MaterialDetail({ id }: { id: string }) {
 
                   {me && me !== material.ownerId ? (
                     <div className="flex flex-col gap-2">
-                      <button type="button" className="btn btn-primary w-full" onClick={contact}>
-                        {material.isFree ? "Contact Donor" : "Contact Seller"}
-                      </button>
-                      <button type="button" className="btn btn-outline w-full" onClick={toggleSave}>
-                        {saved ? "★ Saved" : "☆ Save offer"}
-                      </button>
+                      {material.priceType === "NEGOTIABLE" && (
+                        <div>
+                          <label className="label text-xs">{t("agreedPrice") || "Agreed price (DZD)"}</label>
+                          <input className="input" type="number" min="0" value={agreedPrice} onChange={(e) => setAgreedPrice(e.target.value)} placeholder="DZD" />
+                        </div>
+                      )}
+                      <button type="button" className="btn btn-primary w-full" disabled={buying} onClick={buyNow}>{buying ? "..." : (t("buyNow") || "Buy now")}</button>
+                      <button type="button" className="btn btn-outline w-full" onClick={contact}>{t("contactSeller") || "Contact seller"}</button>
+                      <button type="button" className="btn btn-outline w-full" onClick={toggleSave}>{saved ? "★ " + (t("saved") || "Saved") : "☆ " + (t("saveOffer") || "Save")}</button>
                     </div>
                   ) : me === material.ownerId ? (
-                    <Link href="/pass-it?tab=sell" className="btn btn-outline w-full">Manage my offers</Link>
+                    <Link href="/pass-it?tab=sell" className="btn btn-outline w-full">{t("myOffers")}</Link>
                   ) : (
-                    <Link href="/?next=%2Fpass-it&auth=1" className="btn btn-primary w-full">Sign in to contact</Link>
+                    <Link href="/?next=%2Fpass-it&auth=1" className="btn btn-primary w-full">Sign in</Link>
                   )}
 
-                  <p className="text-[11px] text-[#7a8a85] mt-4 leading-5">
-                    {material.isFree
-                      ? t("freeNoCommission")
-                      : material.priceType === "NEGOTIABLE"
-                      ? t("manualPaymentNote")
-                      : t("manualPaymentNote")}
-                  </p>
+                  <p className="text-[11px] text-[#7a8a85] mt-4 leading-5">{t("manualPaymentNote")}</p>
                 </div>
               </aside>
             </div>

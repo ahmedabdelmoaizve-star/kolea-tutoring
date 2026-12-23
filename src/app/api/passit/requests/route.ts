@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
     create: { materialId, requesterId: me, message: message || null },
   });
 
-  // Open an internal conversation with the owner (or donor for Give It)
+  // Open an internal conversation with the owner
   const existing = await prisma.message.findFirst({
     where: { senderId: me, receiverId: material.ownerId, materialId },
   });
