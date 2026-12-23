@@ -1882,3 +1882,7 @@ a.passit-file-chip:hover { background: #dff1e7; }
   .buildit-intro *{animation:none !important;transition:none !important;opacity:1 !important;transform:none !important;filter:none !important;}
   .buildit-spark-core,.buildit-spark-ring,.buildit-float-node,.buildit-lines,.buildit-intro-kicker,.buildit-intro-title,.buildit-intro-tag,.buildit-intro-sub{opacity:1 !important;}
 }
+
+/* Build It dashboard card */
+.buildit-dash-card { border: 1px solid #d8e8df; background: linear-gradient(180deg, #ffffff 0%, #f3faf7 100%); }
+.buildit-dash-icon { width: 52px; height: 52px; border-radius: 16px; display:grid; place-items:center; background: linear-gradient(135deg, #1f6a53, #43b07d); color: #f3fff9; box-shadow: 0 10px 24px rgba(31,106,83,.18); flex: 0 0 auto; }

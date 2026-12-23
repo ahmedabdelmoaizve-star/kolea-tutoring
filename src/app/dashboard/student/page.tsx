@@ -163,8 +163,41 @@ export default function StudentDashboard() {
             <div className="flex flex-wrap gap-2 mt-4">
               <Link href="/pass-it?tab=buy" className="btn btn-outline !py-2 !px-3 text-sm">Buy It</Link>
               <Link href="/pass-it?tab=publish-sell" className="btn btn-outline !py-2 !px-3 text-sm">Sell It</Link>
-              <Link href="/pass-it?tab=buy" className="btn btn-outline !py-2 !px-3 text-sm">Buy It</Link>
               <Link href="/pass-it?tab=requests" className="btn btn-ghost text-sm">Student Requests</Link>
+            </div>
+          </div>
+
+          <div className="card p-5 buildit-dash-card">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="flex items-start gap-4">
+                <div className="buildit-dash-icon" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M12 2 3 7l9 5 9-5-9-5Z" />
+                    <path d="m3 17 9 5 9-5" />
+                    <path d="m3 12 9 5 9-5" />
+                  </svg>
+                </div>
+                <div>
+                  <span className="passit-eyebrow"><span className="passit-eyebrow-dot" /> Build It</span>
+                  <h2 className="font-bold text-[#1f3e34] text-lg mt-2">Build It — Creator Space</h2>
+                  <p className="text-sm text-[#6a7d76] mt-1 max-w-2xl">Create and sell courses, share your skills, build learning communities, and earn money from your knowledge.</p>
+                </div>
+              </div>
+              <Link href="/buildit" className="btn btn-primary !py-2.5 !px-4 text-sm">Explore Build It</Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+              <div className="passit-dash-stat">
+                <span className="passit-dash-stat-value">Courses</span>
+                <span className="passit-dash-stat-label">Learn practical skills</span>
+              </div>
+              <div className="passit-dash-stat">
+                <span className="passit-dash-stat-value">Community</span>
+                <span className="passit-dash-stat-label">Grow with creators</span>
+              </div>
+              <div className="passit-dash-stat">
+                <span className="passit-dash-stat-value">Earnings</span>
+                <span className="passit-dash-stat-label">Share what you know</span>
+              </div>
             </div>
           </div>
           <div className="card p-5">
