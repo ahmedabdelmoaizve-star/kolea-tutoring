@@ -1,44 +1,194 @@
-﻿"use client";
-import { useEffect, useState } from "react";
+"use client";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { SiteHeader } from "@/components/SiteHeader";
 import { useI18n } from "@/lib/i18n";
 
-const SEEN_KEY = "buildit_intro_seen";
+const SEEN_KEY = "buildit_intro_seen_session";
+
+function playBuildSound() {
+  try {
+    const Ctx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const now = ctx.currentTime;
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.5, now + 0.08);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+    master.connect(ctx.destination);
+
+    // deep whoosh
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.7);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 2.2);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.25, now + 0.2);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+    osc.connect(g); g.connect(master);
+    osc.start(now); osc.stop(now + 2.3);
+
+    // sparkle chimes
+    [520, 784, 1046, 1568].forEach((freq, i) => {
+      const o = ctx.createOscillator();
+      const gg = ctx.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(freq, now + 0.9 + i * 0.12);
+      gg.gain.setValueAtTime(0.0001, now + 0.9 + i * 0.12);
+      gg.gain.exponentialRampToValueAtTime(0.12, now + 0.95 + i * 0.12);
+      gg.gain.exponentialRampToValueAtTime(0.0001, now + 1.8 + i * 0.12);
+      o.connect(gg); gg.connect(master);
+      o.start(now + 0.9 + i * 0.12); o.stop(now + 1.9 + i * 0.12);
+    });
+
+    // soft noise shimmer
+    const bufferSize = 2 * ctx.sampleRate;
+    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+    const noise = ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    const ng = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(1800, now);
+    filter.frequency.exponentialRampToValueAtTime(600, now + 2.2);
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(0.05, now + 0.3);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+    noise.connect(filter); filter.connect(ng); ng.connect(master);
+    noise.start(now); noise.stop(now + 2.5);
+
+    window.setTimeout(() => { try { ctx.close(); } catch {} }, 3200);
+  } catch {}
+}
 
 function Intro({ onDone }: { onDone: () => void }) {
   const [leaving, setLeaving] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const doneRef = useRef(false);
+  const audioTried = useRef(false);
+
+  function finish() {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    setLeaving(true);
+    window.setTimeout(onDone, 900);
+  }
+
   useEffect(() => {
-    const t = window.setTimeout(() => { setLeaving(true); window.setTimeout(onDone, 700); }, 4200);
+    setStarted(true);
+    const t = window.setTimeout(finish, 6200);
     return () => window.clearTimeout(t);
-  }, [onDone]);
+  }, []);
+
+  function handleEnter() {
+    if (!audioTried.current && !muted) {
+      audioTried.current = true;
+      playBuildSound();
+    }
+  }
+
   return (
-    <div className={`buildit-intro ${leaving ? "is-leaving" : ""}`}>
-      <div className="buildit-intro-bg">
-        <div className="buildit-spark" />
-        <div className="buildit-orbit buildit-orbit-a" />
-        <div className="buildit-orbit buildit-orbit-b" />
-        <div className="buildit-node n1">{"</>"}</div>
-        <div className="buildit-node n2">{"✎"}</div>
-        <div className="buildit-node n3">{"▶"}</div>
-        <div className="buildit-node n4">{"◈"}</div>
-        <div className="buildit-node n5">{"A+"}</div>
-        <div className="buildit-node n6">{"💡"}</div>
-        <svg className="buildit-lines" viewBox="0 0 600 600" aria-hidden="true">
-          <defs><linearGradient id="bgline" x1="0" x2="1"><stop offset="0%" stopColor="#7ff0bf" stopOpacity="0"/><stop offset="50%" stopColor="#7ff0bf" stopOpacity=".8"/><stop offset="100%" stopColor="#7ff0bf" stopOpacity="0"/></linearGradient></defs>
-          <line x1="300" y1="300" x2="120" y2="160" stroke="url(#bgline)" /><line x1="300" y1="300" x2="480" y2="150" stroke="url(#bgline)" />
-          <line x1="300" y1="300" x2="520" y2="340" stroke="url(#bgline)" /><line x1="300" y1="300" x2="430" y2="470" stroke="url(#bgline)" />
-          <line x1="300" y1="300" x2="150" y2="450" stroke="url(#bgline)" /><line x1="300" y1="300" x2="90" y2="340" stroke="url(#bgline)" />
-          <line x1="120" y1="160" x2="480" y2="150" stroke="url(#bgline)" /><line x1="480" y1="150" x2="520" y2="340" stroke="url(#bgline)" />
-          <line x1="150" y1="450" x2="430" y2="470" stroke="url(#bgline)" /><line x1="90" y1="340" x2="150" y2="450" stroke="url(#bgline)" />
-        </svg>
+    <div className={`buildit-intro ${leaving ? "is-leaving" : ""} ${started ? "is-started" : ""}`} onPointerDown={handleEnter} onClick={handleEnter}>
+      <div className="buildit-intro-bg" aria-hidden="true">
+        <div className="buildit-stars" />
+        <div className="buildit-spark-core" />
+        <div className="buildit-spark-ring r1" />
+        <div className="buildit-spark-ring r2" />
+        <div className="buildit-spark-ring r3" />
+
+        <div className="buildit-scene3d">
+          <div className="buildit-network">
+            <svg className="buildit-lines" viewBox="0 0 800 800">
+              <defs>
+                <linearGradient id="bline" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#7ff0bf" stopOpacity="0" />
+                  <stop offset="50%" stopColor="#7ff0bf" stopOpacity="0.9" />
+                  <stop offset="100%" stopColor="#7ff0bf" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <g className="buildit-lines-g">
+                <line x1="400" y1="400" x2="170" y2="190" stroke="url(#bline)" />
+                <line x1="400" y1="400" x2="620" y2="180" stroke="url(#bline)" />
+                <line x1="400" y1="400" x2="690" y2="430" stroke="url(#bline)" />
+                <line x1="400" y1="400" x2="560" y2="640" stroke="url(#bline)" />
+                <line x1="400" y1="400" x2="220" y2="630" stroke="url(#bline)" />
+                <line x1="400" y1="400" x2="110" y2="430" stroke="url(#bline)" />
+                <line x1="170" y1="190" x2="620" y2="180" stroke="url(#bline)" />
+                <line x1="620" y1="180" x2="690" y2="430" stroke="url(#bline)" />
+                <line x1="690" y1="430" x2="560" y2="640" stroke="url(#bline)" />
+                <line x1="560" y1="640" x2="220" y2="630" stroke="url(#bline)" />
+                <line x1="220" y1="630" x2="110" y2="430" stroke="url(#bline)" />
+                <line x1="110" y1="430" x2="170" y2="190" stroke="url(#bline)" />
+              </g>
+            </svg>
+
+            <div className="buildit-float-node n1">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">&lt;/&gt;</div>
+                <div className="buildit-node-label">Programming</div>
+              </div>
+            </div>
+            <div className="buildit-float-node n2">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">✎</div>
+                <div className="buildit-node-label">Design</div>
+              </div>
+            </div>
+            <div className="buildit-float-node n3">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">▶</div>
+                <div className="buildit-node-label">Video</div>
+              </div>
+            </div>
+            <div className="buildit-float-node n4">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">◈</div>
+                <div className="buildit-node-label">Business</div>
+              </div>
+            </div>
+            <div className="buildit-float-node n5">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">Aあ</div>
+                <div className="buildit-node-label">Languages</div>
+              </div>
+            </div>
+            <div className="buildit-float-node n6">
+              <div className="buildit-node-card">
+                <div className="buildit-node-icon">💡</div>
+                <div className="buildit-node-label">Creativity</div>
+              </div>
+            </div>
+
+            <div className="buildit-center-orb">
+              <div className="buildit-center-orb-inner" />
+            </div>
+          </div>
+        </div>
+
+        <div className="buildit-particles" aria-hidden="true">
+          {Array.from({ length: 18 }).map((_, i) => <span key={i} className={`bp bp${i + 1}`} />)}
+        </div>
       </div>
+
       <div className="buildit-intro-center">
         <p className="buildit-intro-kicker">EduPlus</p>
         <h1 className="buildit-intro-title">Build It</h1>
         <p className="buildit-intro-tag">Turn Your Skills Into Something Bigger.</p>
+        <p className="buildit-intro-sub">Learn a skill. Build something. Share your knowledge. Earn from it.</p>
       </div>
-      <button className="brand-intro-skip" onClick={()=>{ setLeaving(true); window.setTimeout(onDone, 500); }}>Skip</button>
+
+      <div className="buildit-intro-actions">
+        <button className="buildit-sound-btn" onClick={(e) => { e.stopPropagation(); const next = !muted; setMuted(next); if(!next) { audioTried.current = false; } }}>
+          {muted ? "Sound off" : "Sound"}
+        </button>
+        <button className="brand-intro-skip" onClick={(e) => { e.stopPropagation(); finish(); }}>Skip</button>
+      </div>
     </div>
   );
 }
@@ -53,7 +203,9 @@ export function BuildItExperience() {
   const [level, setLevel] = useState("");
 
   useEffect(() => {
-    const seen = typeof window !== "undefined" && localStorage.getItem(SEEN_KEY) === "1";
+    let seen = false;
+    try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch {}
+    // also respect reduced motion by shortening/skipping? we'll show but CSS reduces motion
     setShowIntro(!seen);
     setReady(true);
   }, []);
@@ -67,7 +219,7 @@ export function BuildItExperience() {
   }, [q, category, level]);
 
   function finishIntro() {
-    try { localStorage.setItem(SEEN_KEY, "1"); } catch {}
+    try { sessionStorage.setItem(SEEN_KEY, "1"); } catch {}
     setShowIntro(false);
   }
 
