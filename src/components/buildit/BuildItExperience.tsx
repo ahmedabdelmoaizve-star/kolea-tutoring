@@ -203,11 +203,13 @@ export function BuildItExperience() {
   const [level, setLevel] = useState("");
 
   useEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem(SEEN_KEY) === "1"; } catch {}
-    // also respect reduced motion by shortening/skipping? we'll show but CSS reduces motion
-    setShowIntro(!seen);
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setShowIntro(true);
     setReady(true);
+    if (reduce) {
+      const t = window.setTimeout(() => setShowIntro(false), 1200);
+      return () => window.clearTimeout(t);
+    }
   }, []);
 
   useEffect(() => {
